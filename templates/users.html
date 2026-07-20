@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Пользователи</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1>👥 Пользователи</h1>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить</button>
+                <button id="newUserBtn" class="btn btn-primary" style="width:auto;">+ Добавить</button>
+            </div>
+        </header>
+
+        <section class="card" id="newUserForm" style="display:none;">
+            <h3>Новый пользователь</h3>
+            <form id="createUserForm" style="display:grid; grid-template-columns: 1fr; gap:0.6rem;">
+                <div class="form-group">
+                    <label>Логин</label>
+                    <input type="text" id="nuUsername" required minlength="3" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Полное имя</label>
+                    <input type="text" id="nuFullName" required>
+                </div>
+                <div class="form-group">
+                    <label>Роль</label>
+                    <select id="nuRole" required style="width:100%;min-height:44px;padding:0.75rem;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:1rem;">
+                        <option value="admin">admin</option>
+                        <option value="product">product</option>
+                        <option value="sales">sales</option>
+                        <option value="marketing" selected>marketing</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Пароль (мин. 8 символов)</label>
+                    <input type="password" id="nuPassword" required minlength="8" autocomplete="new-password">
+                </div>
+                <div style="display:flex; gap:0.5rem;">
+                    <button type="submit" class="btn btn-primary" style="width:auto; flex:1;">Создать</button>
+                    <button type="button" id="cancelNewUser" class="btn btn-default" style="width:auto;">Отмена</button>
+                </div>
+            </form>
+            <div id="newUserResult" style="margin-top:0.5rem;"></div>
+        </section>
+
+        <section class="card">
+            <h3 id="resultTitle">Загрузка…</h3>
+            <table class="data-card">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Логин</th>
+                        <th>Полное имя</th>
+                        <th>Роль</th>
+                        <th>Создан</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTbody">
+                    <tr><td colspan="5">Загрузка…</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '—';
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        const ROLE_LABELS = { admin: 'Администратор', product: 'Продукт', sales: 'Продажи', marketing: 'Маркетинг' };
+
+        async function loadUsers() {
+            const tbody = document.getElementById('usersTbody');
+            const title = document.getElementById('resultTitle');
+            tbody.innerHTML = `<tr><td colspan="5">Загрузка…</td></tr>`;
+            try {
+                const rows = await api('/api/users');
+                title.textContent = `Пользователей: ${rows.length}`;
+                tbody.innerHTML = rows.map(u => `
+                    <tr>
+                        <td data-label="ID">${escapeHtml(u.id)}</td>
+                        <td data-label="Логин"><strong>${escapeHtml(u.username)}</strong></td>
+                        <td data-label="Полное имя">${escapeHtml(u.full_name || '')}</td>
+                        <td data-label="Роль"><span class="severity-pill ${u.role === 'admin' ? 'critical' : u.role === 'product' ? 'warning' : 'info'}">${escapeHtml(ROLE_LABELS[u.role] || u.role)}</span></td>
+                        <td data-label="Создан">${escapeHtml((u.created_at || '').substring(0,10))}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--danger);">⚠️ ${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        document.getElementById('newUserBtn').addEventListener('click', () => {
+            document.getElementById('newUserForm').style.display = 'block';
+            document.getElementById('nuUsername').focus();
+        });
+        document.getElementById('cancelNewUser').addEventListener('click', () => {
+            document.getElementById('newUserForm').style.display = 'none';
+            document.getElementById('newUserResult').innerHTML = '';
+        });
+        document.getElementById('createUserForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const out = document.getElementById('newUserResult');
+            const data = {
+                username: document.getElementById('nuUsername').value.trim(),
+                full_name: document.getElementById('nuFullName').value.trim(),
+                role: document.getElementById('nuRole').value,
+                password: document.getElementById('nuPassword').value,
+            };
+            out.innerHTML = `<span style="color:var(--text-muted);">⏳ Создание…</span>`;
+            try {
+                await apiPost('/api/users', data);
+                out.innerHTML = `<div style="color:var(--success);">✓ Пользователь <strong>${escapeHtml(data.username)}</strong> создан</div>`;
+                document.getElementById('createUserForm').reset();
+                loadUsers();
+            } catch (err) {
+                out.innerHTML = `<div style="color:var(--danger);">⚠️ ${escapeHtml(err.message)}</div>`;
+            }
+        });
+
+        document.getElementById('refreshBtn').addEventListener('click', loadUsers);
+        loadUsers();
+    </script>
+</body>
+</html>

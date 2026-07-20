@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Feedback loop</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <div>
+                <h1>📝 Feedback loop</h1>
+                <p class="page-subtitle">Оценки действий и рекомендаций. Низкие оценки попадают в ручной weekly groom, автоматически правила не меняются.</p>
+            </div>
+            <button id="refresh" class="btn btn-default">🔄 Обновить</button>
+        </header>
+        <section class="stats-grid" id="stats"></section>
+        <section class="card">
+            <h3>Оставить оценку действию</h3>
+            <form id="feedbackForm" class="form-grid compact-form">
+                <label><span>Action ID *</span><input name="action_id" required placeholder="win_back:123"></label>
+                <label><span>Тип</span><input name="action_type" placeholder="counter_offer_template"></label>
+                <label><span>Оценка *</span><select name="score"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+                <label class="form-span-2"><span>Комментарий</span><textarea name="comment" rows="3"></textarea></label>
+                <button class="btn btn-primary btn-auto" type="submit">Сохранить feedback</button>
+            </form>
+        </section>
+        <section class="card"><h3>По типам действий</h3><div id="byType"></div></section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        async function loadSummary() {
+            try {
+                const data = await api('/api/feedback/summary?days=90');
+                const avg = data.by_action_type.length ? (data.by_action_type.reduce((sum, row) => sum + (Number(row.avg_score) || 0) * row.count, 0) / data.total).toFixed(2) : '—';
+                document.getElementById('stats').innerHTML = `<div class="stat-card"><div class="stat-value">${data.total}</div><div class="stat-label">Оценок за 90 дней</div></div><div class="stat-card"><div class="stat-value">${avg}</div><div class="stat-label">Средняя оценка</div></div>`;
+                document.getElementById('byType').innerHTML = data.by_action_type.length ? `<ul>${data.by_action_type.map(row => `<li>${escapeHtml(row.action_type)} — ${row.count} · avg ${row.avg_score} · low ${row.low_scores}</li>`).join('')}</ul>` : '<div class="empty-state">Feedback пока нет.</div>';
+            } catch (error) { showToast(error.message, 'error'); }
+        }
+        document.getElementById('feedbackForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const payload = Object.fromEntries(new FormData(event.target).entries());
+            payload.score = Number(payload.score);
+            try { await apiPost('/api/feedback', payload); showToast('Оценка сохранена', 'success'); event.target.reset(); await loadSummary(); }
+            catch (error) { showToast(error.message, 'error'); }
+        });
+        document.getElementById('refresh').addEventListener('click', loadSummary);
+        loadSummary();
+    </script>
+</body>
+</html>

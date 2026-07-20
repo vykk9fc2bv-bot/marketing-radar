@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lite A/B — {{ app_name }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .ab-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        @media (max-width: 768px) { .ab-grid { grid-template-columns: 1fr; } }
+        .ab-card {
+            background: rgba(26,21,32,0.62);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 16px;
+            backdrop-filter: blur(10px);
+        }
+        .ab-card.winner { border-color: rgba(130,224,142,0.45); }
+        .ab-card.loser { opacity: 0.85; }
+        textarea.ab-text {
+            width: 100%;
+            min-height: 140px;
+            background: rgba(0,0,0,0.25);
+            color: #f4f4f4;
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font: inherit;
+            margin-bottom: 8px;
+            resize: vertical;
+        }
+        .score-big {
+            font-size: 38px;
+            font-weight: 800;
+            margin: 4px 0;
+        }
+        .score-ok { color: #82e08e; }
+        .score-warn { color: #f8d278; }
+        .score-block { color: #ff8585; }
+        .score-error { color: #ff8585; }
+        .badge-level {
+            display: inline-block; padding: 2px 10px; border-radius: 10px;
+            font-size: 12px; font-weight: 600; margin-bottom: 6px;
+        }
+        .badge-ok { background: #1f3a2f; color: #82e08e; }
+        .badge-warn { background: #5a4f22; color: #f8d278; }
+        .badge-block { background: #5a2f2f; color: #ff8585; }
+        .badge-error { background: #5a2f2f; color: #ff8585; }
+        .flag {
+            background: rgba(0,0,0,0.22);
+            border-left: 3px solid #f8d278;
+            border-radius: 4px;
+            padding: 6px 10px;
+            margin-top: 6px;
+            font-size: 12px;
+        }
+        .flag.block { border-left-color: #ff8585; }
+        .flag .cat { color: #b5b0bd; font-size: 11px; }
+        .compose-form input, .compose-form select {
+            width: 100%;
+            background: rgba(0,0,0,0.25);
+            color: #f4f4f4;
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font: inherit;
+            margin-bottom: 8px;
+        }
+        .meta { color: #b5b0bd; font-size: 12px; }
+        table.simple { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
+        table.simple th, table.simple td { padding: 5px 7px; border-bottom: 1px solid rgba(255,255,255,0.06); text-align: left; }
+        .winner-pill {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(130,224,142,0.18);
+            color: #82e08e;
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+{% include "_sidebar.html" %}
+<main class="app-main">
+    <header class="page-header">
+        <h1>🧪 Lite A/B Playground
+            <span class="role-pill">{{ current_user.role }}</span>
+        </h1>
+        <p class="meta">Side-by-side compliance scoring. Источник: <code>app.services.compliance_check</code> (54 правила legal/regulatory/brand).</p>
+    </header>
+
+    {% if current_user.role in ('admin', 'product', 'marketing') %}
+    <section class="compose-form ab-card" style="margin-bottom:20px;">
+        <h3 style="margin-top:0;">＋ Новая симуляция</h3>
+        <input id="sim-name" placeholder="Название (например: «Сбер+2% — нейтральный vs активный»)" maxlength="200">
+        <input id="sim-hyp" placeholder="Гипотеза (необязательно)" maxlength="500">
+        <div class="ab-grid" style="margin-top:8px;">
+            <input id="sim-bank" placeholder="Банк-конкурент (необязательно)" maxlength="100">
+            <input id="sim-cat" placeholder="Категория (необязательно)" maxlength="100">
+        </div>
+        <div class="ab-grid">
+            <div>
+                <label><b>Стратегия A</b></label>
+                <textarea id="sim-text-a" maxlength="100000" placeholder="Текст варианта A…"></textarea>
+            </div>
+            <div>
+                <label><b>Стратегия B</b></label>
+                <textarea id="sim-text-b" maxlength="100000" placeholder="Текст варианта B…"></textarea>
+            </div>
+        </div>
+        <input id="sim-notes" placeholder="Заметки (необязательно)" maxlength="1000">
+        <button class="btn btn-primary" onclick="runSim()">▶ Запустить симуляцию</button>
+        <span id="sim-status" class="meta"></span>
+    </section>
+    {% endif %}
+
+    <section id="result-section" style="display:none;">
+        <h3>Результат последней симуляции</h3>
+        <div class="ab-grid">
+            <div id="result-a" class="ab-card"></div>
+            <div id="result-b" class="ab-card"></div>
+        </div>
+        <div id="result-meta" class="meta"></div>
+    </section>
+
+    <section style="margin-top:24px;">
+        <h3>История симуляций <span id="sim-count" class="meta">(загрузка...)</span></h3>
+        <div id="sim-list"></div>
+    </section>
+</main>
+</div>
+
+<script>
+const ROLE = {{ current_user.role|tojson }};
+const CAN_WRITE = ROLE === 'admin' || ROLE === 'product' || ROLE === 'marketing';
+
+function escapeHtml(s) {
+    if (s === null || s === undefined) return '';
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function levelClass(level) {
+    return 'badge-' + (level || 'error');
+}
+
+function renderSide(side, score, comp, isWinner, label) {
+    const cls = isWinner ? 'winner' : (score.score === 0 ? 'loser' : '');
+    const flags = (comp.flags || []).slice(0, 5).map(f => `
+        <div class="flag ${f.level}">
+            <span class="cat">${escapeHtml(f.category)} · ${escapeHtml(f.id)} · ${escapeHtml(f.level)}</span><br>
+            <b>${escapeHtml(f.message)}</b><br>
+            <span class="meta">→ ${escapeHtml(f.suggestion)}</span>
+        </div>`).join('');
+    return `
+        <div class="ab-card ${cls}">
+            <div><b>${escapeHtml(label)}</b> ${isWinner ? '<span class="winner-pill">WINNER</span>' : ''}</div>
+            <span class="badge-level ${levelClass(comp.level)}">${escapeHtml((comp.level || 'error').toUpperCase())}</span>
+            <div class="score-big ${levelClass(comp.level)}">${score.score.toFixed(2)}</div>
+            <div class="meta">flags: ${score.flag_count} · rule_count: ${comp.rule_count || 0}</div>
+            <div class="meta">categories: legal=${score.categories.legal || 0} · regulatory=${score.categories.regulatory || 0} · brand=${score.categories.brand || 0}</div>
+            <details style="margin-top:8px;"><summary class="meta">Показать флаги (${(comp.flags || []).length})</summary>${flags || '<div class="meta">Нет флагов.</div>'}</details>
+            <details style="margin-top:6px;"><summary class="meta">Suggestions (${(score.suggestions || []).length})</summary>${(score.suggestions || []).map(s => `<div class="meta">· ${escapeHtml(s)}</div>`).join('') || '<div class="meta">—</div>'}</details>
+            <div class="meta" style="margin-top:6px;">${escapeHtml(comp.disclaimer || '')}</div>
+        </div>`;
+}
+
+async function runSim() {
+    const name = document.getElementById('sim-name').value.trim();
+    const textA = document.getElementById('sim-text-a').value.trim();
+    const textB = document.getElementById('sim-text-b').value.trim();
+    if (!name || !textA || !textB) { alert('name + обе стратегии обязательны'); return; }
+    const body = {
+        name,
+        hypothesis: document.getElementById('sim-hyp').value.trim() || null,
+        bank: document.getElementById('sim-bank').value.trim() || null,
+        category: document.getElementById('sim-cat').value.trim() || null,
+        strategy_a: {text: textA},
+        strategy_b: {text: textB},
+        notes: document.getElementById('sim-notes').value.trim() || null,
+    };
+    document.getElementById('sim-status').textContent = '⏳ running…';
+    const r = await fetch('/api/lite-ab/simulate', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { document.getElementById('sim-status').textContent = '❌ ' + (j.error || r.status); return; }
+    document.getElementById('sim-status').textContent = `✅ #${j.id} winner=${j.winner}`;
+    document.getElementById('result-section').style.display = 'block';
+    document.getElementById('result-a').outerHTML = '<div class="ab-grid"><div id="result-a" class="ab-card"></div><div id="result-b" class="ab-card"></div></div>';
+    document.getElementById('result-a').className = 'ab-card';
+    document.getElementById('result-b').className = 'ab-card';
+    document.getElementById('result-a').innerHTML = renderSide(j.score_a, j.score_a, j.compliance_a, j.winner === 'a' || j.winner === 'tie', 'Стратегия A');
+    document.getElementById('result-b').innerHTML = renderSide(j.score_b, j.score_b, j.compliance_b, j.winner === 'b' || j.winner === 'tie', 'Стратегия B');
+    document.getElementById('result-meta').innerHTML = `<div class="meta">Auto-winner: <b>${j.winner}</b> · A=${j.score_a.score.toFixed(2)} B=${j.score_b.score.toFixed(2)}</div>`;
+    await loadList();
+    // Clear form
+    document.getElementById('sim-name').value=''; document.getElementById('sim-hyp').value='';
+    document.getElementById('sim-bank').value=''; document.getElementById('sim-cat').value='';
+    document.getElementById('sim-text-a').value=''; document.getElementById('sim-text-b').value='';
+    document.getElementById('sim-notes').value='';
+}
+
+async function setWinner(id, w) {
+    const r = await fetch(`/api/lite-ab/${id}/winner`, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({winner: w}),
+    });
+    if (!r.ok) { alert('set winner failed: ' + r.status); return; }
+    await loadList();
+}
+
+async function loadList() {
+    const r = await fetch('/api/lite-ab/simulations');
+    if (!r.ok) return;
+    const data = await r.json();
+    document.getElementById('sim-count').textContent = `(${data.length})`;
+    document.getElementById('sim-list').innerHTML = data.length === 0
+        ? '<div class="meta">Симуляций пока нет.</div>'
+        : data.map(s => `
+            <div class="ab-card" style="margin-bottom:10px;">
+                <div><b>#${s.id} ${escapeHtml(s.name)}</b> <span class="winner-pill">${escapeHtml(s.winner)}</span></div>
+                <div class="meta">A=${(s.keyword_score_a ?? 0).toFixed(2)} · B=${(s.keyword_score_b ?? 0).toFixed(2)} · ${escapeHtml(s.bank || '—')} · ${escapeHtml(s.category || '—')}</div>
+                <div class="meta">${escapeHtml(s.hypothesis || '')}</div>
+                <div class="meta">${escapeHtml(s.created_at || '')}</div>
+                ${ROLE === 'admin' ? `
+                <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+                    <button class="btn btn-xs btn-default" onclick="setWinner(${s.id}, 'a')">Set winner=A</button>
+                    <button class="btn btn-xs btn-default" onclick="setWinner(${s.id}, 'b')">Set winner=B</button>
+                    <button class="btn btn-xs btn-default" onclick="setWinner(${s.id}, 'tie')">Set winner=tie</button>
+                    <button class="btn btn-xs btn-default" onclick="setWinner(${s.id}, 'unset')">Unset</button>
+                </div>` : ''}
+            </div>
+        `).join('');
+}
+
+loadList();
+</script>
+</body>
+</html>

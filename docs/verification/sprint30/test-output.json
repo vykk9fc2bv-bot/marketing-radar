@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests",
+    "-v"
+  ],
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "/Users/dimabragin/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020\n  warnings.warn(\ntest_all_stage_boundaries (test_opportunity_windows.OpportunityWindowTests) ... ok\ntest_negative_sentiment_increases_priority (test_opportunity_windows.OpportunityWindowTests) ... ok\ntest_unverifiable_campaign_source_is_rejected (test_opportunity_windows.OpportunityWindowTests) ... ok\ntest_fallback_external_id_is_stable_and_upsert_is_idempotent (test_review_sentiment.ReviewSentimentTests) ... ok\ntest_rating_first_labels (test_review_sentiment.ReviewSentimentTests) ... ok\ntest_no_duplicate_http_method_path_pairs (test_routes_unique.RouteUniquenessTests) ... ok\ntest_fresh_schema_matches_migrated_contract (test_schema_sprint30.Sprint30SchemaParityTests) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 0.034s\n\nOK\n"
+}

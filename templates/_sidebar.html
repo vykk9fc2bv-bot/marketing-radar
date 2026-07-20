@@ -1,0 +1,43 @@
+{% set current_path = request.url.path %}
+<nav class="sidebar">
+    <div class="sidebar-header">
+        <h2>📊 {{ app_name }}</h2>
+        <span class="version">v{{ app_version }}</span>
+    </div>
+    <ul class="nav-menu">
+        <li class="{{ 'active' if current_path == '/' else '' }}"><a href="/">🏠 Дашборд</a></li>
+        <li class="{{ 'active' if current_path.startswith('/competitors') else '' }}"><a href="/competitors">🏦 Конкуренты</a></li>
+        <li class="{{ 'active' if current_path.startswith('/matrix') else '' }}"><a href="/matrix">🔲 Матрица</a></li>
+        <li class="{{ 'active' if current_path.startswith('/products') else '' }}"><a href="/products">📦 Продукты</a></li>
+        <li class="{{ 'active' if current_path.startswith('/compare') else '' }}"><a href="/compare">⚖️ Сравнение</a></li>
+        <li class="{{ 'active' if current_path.startswith('/reviews') else '' }}"><a href="/reviews">💬 Отзывы</a></li>
+        <li class="{{ 'active' if current_path.startswith('/sentiment') else '' }}"><a href="/sentiment">🛰️ RSS-сигналы</a></li>
+        <li class="{{ 'active' if current_path.startswith('/opportunities') else '' }}"><a href="/opportunities">🎯 Окна возможностей</a></li>
+        <li class="{{ 'active' if current_path.startswith('/alerts') else '' }}"><a href="/alerts">🔔 Алерты <span id="alertCount" class="badge is-hidden">0</span></a></li>
+        <li class="{{ 'active' if current_path.startswith('/scripts') else '' }}"><a href="/scripts">📝 Скрипты</a></li>
+        <li class="{{ 'active' if current_path.startswith('/effectiveness') else '' }}"><a href="/effectiveness">📈 Эффективность</a></li>
+        <li class="{{ 'active' if current_path.startswith('/lite-ab') else '' }}"><a href="/lite-ab">🧪 Lite A/B</a></li>
+        <li class="{{ 'active' if current_path.startswith('/regulatory') else '' }}"><a href="/regulatory">🏛️ ЦБ / ФАС</a></li>
+        {% if user.role == 'admin' %}
+        <li class="{{ 'active' if current_path.startswith('/rules') else '' }}"><a href="/rules">⚙️ Пороги событий</a></li>
+        {% endif %}
+        {% if user.role == 'admin' %}
+        <li class="{{ 'active' if current_path.startswith('/audit') else '' }}"><a href="/audit">📜 Аудит-лог</a></li>
+        {% endif %}
+        {% if user.role == 'admin' %}
+        <li class="{{ 'active' if current_path.startswith('/settings') else '' }}"><a href="/settings">⚙️ Настройки</a></li>
+        {% endif %}
+        <li class="{{ 'active' if current_path.startswith('/compliance') else '' }}"><a href="/compliance">🛡️ Compliance pre-check</a></li>
+        <li class="{{ 'active' if current_path.startswith('/feedback') else '' }}"><a href="/feedback">📝 Feedback loop</a></li>
+        {% if user.role == 'admin' %}
+        <li class="{{ 'active' if current_path.startswith('/users') else '' }}"><a href="/users">👥 Пользователи</a></li>
+        {% endif %}
+    </ul>
+    <div class="sidebar-footer">
+        <div class="user-info">
+            <span class="username">{{ user.username }}</span>
+            <span class="role">{{ roles[user.role] }}</span>
+        </div>
+        <a href="/logout" class="btn btn-logout">Выйти</a>
+    </div>
+</nav>

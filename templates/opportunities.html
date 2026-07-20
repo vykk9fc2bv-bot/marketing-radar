@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Окна возможностей</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/insights.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <div>
+                <h1>🎯 Окна возможностей</h1>
+                <p class="page-subtitle">Реестр акций конкурентов · T-30 / T-14 / T-7 / win-back</p>
+            </div>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить</button>
+                {% if user.role == 'admin' %}
+                <button id="syncProductsBtn" class="btn btn-default">↻ Забрать даты из продуктов</button>
+                {% endif %}
+            </div>
+        </header>
+
+        <section class="stats-grid" id="opportunityStats"></section>
+
+        <section class="card">
+            <div class="filters-bar" id="stageFilters">
+                <button class="filter-chip active" data-stage="">Все стадии</button>
+                <button class="filter-chip" data-stage="t30">T-30</button>
+                <button class="filter-chip" data-stage="t14">T-14</button>
+                <button class="filter-chip" data-stage="t7">T-7</button>
+                <button class="filter-chip" data-stage="ending_today">Сегодня</button>
+                <button class="filter-chip" data-stage="win_back">Win-back</button>
+            </div>
+            <div class="filters-bar" id="opportunityBankFilters">
+                <button class="filter-chip active" data-bank="">Все банки</button>
+                <button class="filter-chip" data-bank="СберБанк">СберБанк</button>
+                <button class="filter-chip" data-bank="Альфа-Банк">Альфа-Банк</button>
+                <button class="filter-chip" data-bank="ВТБ">ВТБ</button>
+                <button class="filter-chip" data-bank="Т-Банк">Т-Банк</button>
+            </div>
+            <label class="toggle-field"><input type="checkbox" id="actionableOnly"> Только активные окна</label>
+        </section>
+
+        {% if user.role == 'admin' %}
+        <details class="card admin-details">
+            <summary>＋ Добавить подтверждённую акцию</summary>
+            <form id="campaignForm" class="form-grid compact-form">
+                <label><span>Банк *</span><input name="competitor_bank" required placeholder="Т-Банк"></label>
+                <label><span>Тип продукта *</span><input name="product_type" required placeholder="deposits"></label>
+                <label><span>Продукт</span><input name="product_name" placeholder="СмартВклад"></label>
+                <label><span>Начало</span><input name="start_date" type="date"></label>
+                <label><span>Окончание</span><input name="end_date" type="date"></label>
+                <label class="form-span-2"><span>Описание</span><textarea name="description" rows="3"></textarea></label>
+                <label class="form-span-2"><span>Публичный источник</span><input name="source_url" type="url" placeholder="https://..."></label>
+                <button class="btn btn-primary btn-auto" type="submit">Сохранить акцию</button>
+            </form>
+        </details>
+        {% endif %}
+
+        <section class="card">
+            <div class="section-heading">
+                <h3 id="opportunityCount">Загрузка…</h3>
+                <span id="asOfLabel" class="muted-text"></span>
+            </div>
+            <div id="opportunityFeed" class="opportunity-grid"></div>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        const state = { stage: '', bank: '', actionable: false };
+
+        function renderOpportunity(item) {
+            const dayText = item.days_left == null ? 'дата не указана' : item.days_left > 0 ? `${item.days_left} дн. до конца` : item.days_left === 0 ? 'завершается сегодня' : `${Math.abs(item.days_left)} дн. после конца`;
+            const sentiment = item.sentiment && item.sentiment.avg_sentiment != null
+                ? `<span>sentiment ${Number(item.sentiment.avg_sentiment).toFixed(2)} · ${item.sentiment.review_count} отзывов</span>`
+                : '<span>sentiment: нет данных</span>';
+            let sourceHost = '';
+            if (item.source_url) {
+                try { sourceHost = new URL(item.source_url).hostname.replace(/^www\./, ''); }
+                catch (_) { sourceHost = 'источник'; }
+            }
+            const source = item.source_url
+                ? `<a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener">Источник: ${escapeHtml(sourceHost)} ↗</a>`
+                : '<span>Источник не указан</span>';
+            return `<article class="opportunity-card stage-${item.stage}">
+                <div class="opportunity-card-header">
+                    <span class="stage-pill ${item.stage}">${escapeHtml(item.stage_label)}</span>
+                    <span class="priority-score">${item.priority_score}/100</span>
+                </div>
+                <h3>${escapeHtml(item.product_name || item.product_type)}</h3>
+                <div class="opportunity-bank">${escapeHtml(item.competitor_bank)} · ${escapeHtml(item.product_type)}</div>
+                <p>${escapeHtml(item.description || 'Описание не заполнено')}</p>
+                <div class="date-band">
+                    <strong>${escapeHtml(dayText)}</strong>
+                    <span>${escapeHtml(formatDate(item.end_date))}</span>
+                </div>
+                <div class="action-box"><span>Следующее действие</span><strong>${escapeHtml(item.recommended_action)}</strong></div>
+                <div class="opportunity-meta">${sentiment}${source}</div>
+            </article>`;
+        }
+
+        function renderStats(data) {
+            document.getElementById('opportunityStats').innerHTML = `
+                <div class="stat-card"><div class="stat-value">${data.total}</div><div class="stat-label">Всего кампаний</div></div>
+                <div class="stat-card"><div class="stat-value">${data.actionable_total}</div><div class="stat-label">Активных окон</div></div>
+                <div class="stat-card"><div class="stat-value">${data.summary.t30 || 0}</div><div class="stat-label">В стадии T-30</div></div>
+                <div class="stat-card"><div class="stat-value">${data.summary.win_back || 0}</div><div class="stat-label">Win-back сейчас</div></div>`;
+        }
+
+        async function loadOpportunities() {
+            const params = new URLSearchParams();
+            if (state.stage) params.set('stage', state.stage);
+            if (state.bank) params.set('bank', state.bank);
+            if (state.actionable) params.set('actionable', 'true');
+            const feed = document.getElementById('opportunityFeed');
+            feed.innerHTML = '<div class="empty-state">Загрузка…</div>';
+            try {
+                const data = await api('/api/opportunities?' + params.toString());
+                renderStats(data);
+                document.getElementById('opportunityCount').textContent = `Кампаний: ${data.total}`;
+                document.getElementById('asOfLabel').textContent = `Срез на ${formatDate(data.as_of)}`;
+                feed.innerHTML = data.items.length ? data.items.map(renderOpportunity).join('') : '<div class="empty-state">Кампаний по фильтрам нет.<div class="hint">Добавьте только акцию с подтверждённой датой и публичным источником — система сама рассчитает стадию окна.</div></div>';
+            } catch (error) {
+                feed.innerHTML = `<div class="empty-state error-text">⚠️ ${escapeHtml(error.message)}</div>`;
+            }
+        }
+
+        bindChipFilter('#stageFilters [data-stage]', value => { state.stage = value; loadOpportunities(); });
+        bindChipFilter('#opportunityBankFilters [data-bank]', value => { state.bank = value; loadOpportunities(); });
+        document.getElementById('actionableOnly').addEventListener('change', event => { state.actionable = event.target.checked; loadOpportunities(); });
+        document.getElementById('refreshBtn').addEventListener('click', loadOpportunities);
+        const syncProductsButton = document.getElementById('syncProductsBtn');
+        if (syncProductsButton) syncProductsButton.addEventListener('click', async () => {
+            try {
+                const result = await apiPost('/api/opportunities/sync', {});
+                showToast(`Синхронизировано продуктов: ${result.total}`, 'success');
+                await loadOpportunities();
+            } catch (error) { showToast(error.message, 'error'); }
+        });
+        const form = document.getElementById('campaignForm');
+        if (form) form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const payload = Object.fromEntries(new FormData(form).entries());
+            try {
+                await apiPost('/api/opportunities/campaigns', payload);
+                showToast('Акция сохранена', 'success');
+                form.reset();
+                await loadOpportunities();
+            } catch (error) { showToast(error.message, 'error'); }
+        });
+        loadOpportunities();
+    </script>
+</body>
+</html>

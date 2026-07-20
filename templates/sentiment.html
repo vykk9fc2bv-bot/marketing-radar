@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — RSS-сигналы</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <div>
+                <h1>🛰️ RSS и sentiment-сигналы</h1>
+                <p class="page-subtitle">ЦБ / ФАС и отзывы sravni.ru. Источники сохраняются с lineage; banki.ru пока честно отмечен как anti-bot blocked.</p>
+            </div>
+            {% if user.role == 'admin' %}<button id="refresh" class="btn btn-default">🔄 Обновить источники</button>{% endif %}
+        </header>
+        <section class="card">
+            <div class="filters-bar">
+                <select id="sentiment"><option value="">Все сигналы</option><option value="negative">Негативные</option><option value="neutral">Нейтральные</option><option value="positive">Позитивные</option></select>
+                <button id="load" class="btn btn-default">Показать</button>
+            </div>
+            <div id="status" class="muted-text">Загрузка…</div>
+            <div id="feed" class="list"></div>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        async function loadSignals() {
+            const sentiment = document.getElementById('sentiment').value;
+            const query = sentiment ? `?sentiment=${encodeURIComponent(sentiment)}` : '';
+            const feed = document.getElementById('feed');
+            feed.innerHTML = '<div class="empty-state">Загрузка…</div>';
+            try {
+                const data = await api('/api/sentiment/signals' + query);
+                document.getElementById('status').textContent = `Сигналов: ${data.total}`;
+                feed.innerHTML = data.items.length ? data.items.map(item => {
+                    const source = escapeHtml(item.source || 'unknown');
+                    const bank = escapeHtml(item.bank_name || 'без банка');
+                    const text = escapeHtml(item.signal_text || '');
+                    const link = item.source_url ? `<a href="${escapeHtml(item.source_url)}" target="_blank" rel="noopener">Источник ↗</a>` : '';
+                    return `<article class="card"><div class="section-heading"><strong>${source} · ${bank}</strong><span class="badge">${escapeHtml(item.sentiment_label)} ${Number(item.sentiment_score).toFixed(2)}</span></div><p>${text}</p><div class="muted-text">${escapeHtml(item.published_at || item.fetched_at || '')} · ${link}</div></article>`;
+                }).join('') : '<div class="empty-state">Сигналов пока нет.</div>';
+            } catch (error) { feed.innerHTML = `<div class="empty-state error-text">⚠️ ${escapeHtml(error.message)}</div>`; }
+        }
+        document.getElementById('load').addEventListener('click', loadSignals);
+        const refresh = document.getElementById('refresh');
+        if (refresh) refresh.addEventListener('click', async () => {
+            try { const result = await apiPost('/api/sentiment/refresh', {}); showToast(`Сохранено сигналов: ${result.counts.total}`, 'success'); await loadSignals(); }
+            catch (error) { showToast(error.message, 'error'); }
+        });
+        loadSignals();
+    </script>
+</body>
+</html>

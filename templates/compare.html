@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Сравнение банков</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .compare-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.75rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.25rem;
+            align-items: end;
+        }
+        .compare-form label {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.75);
+        }
+        .compare-form select {
+            background: rgba(26, 21, 32, 0.65);
+            color: var(--text, #f1f1f1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 0.5rem 0.7rem;
+            font-size: 0.95rem;
+        }
+        .compare-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1.25rem;
+        }
+        .compare-summary .stat {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+        }
+        .compare-summary .stat .num {
+            font-size: 1.3rem;
+            font-weight: 700;
+            display: block;
+        }
+        .compare-summary .stat .label {
+            font-size: 0.8rem;
+            opacity: 0.75;
+        }
+        .compare-summary .stat.delta-positive .num { color: rgba(232, 93, 111, 0.95); }
+        .compare-summary .stat.delta-negative .num { color: rgba(64, 200, 130, 0.95); }
+        .compare-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        @media (max-width: 900px) {
+            .compare-cols { grid-template-columns: 1fr; }
+        }
+        .compare-col {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 1rem 1.1rem;
+        }
+        .compare-col h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.05rem;
+        }
+        .compare-col .bank-meta {
+            font-size: 0.78rem;
+            opacity: 0.7;
+            margin-bottom: 0.75rem;
+        }
+        .product-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.75rem;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .product-row:last-child { border-bottom: none; }
+        .product-row .pname {
+            flex: 1 1 auto;
+            font-size: 0.92rem;
+        }
+        .product-row .prate {
+            font-weight: 600;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+        .product-row .pmeta {
+            font-size: 0.72rem;
+            opacity: 0.6;
+            margin-top: 0.15rem;
+        }
+        .product-row .pnull { opacity: 0.55; }
+        .compare-empty {
+            padding: 1.5rem 0.5rem;
+            text-align: center;
+            opacity: 0.55;
+            font-style: italic;
+        }
+        .vs-divider {
+            text-align: center;
+            margin: 0.5rem 0;
+            font-size: 0.85rem;
+            opacity: 0.55;
+            letter-spacing: 0.1em;
+        }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1>⚖️ Сравнение банков</h1>
+            <div class="header-actions">
+                <button id="compareBtn" class="btn btn-primary">Сравнить</button>
+            </div>
+        </header>
+
+        <form class="compare-form" id="compareForm" onsubmit="event.preventDefault(); doCompare();">
+            <label>Банк 1
+                <select id="bank1">
+                    <option value="Альфа-Банк">Альфа-Банк</option>
+                    <option value="ВТБ" selected>ВТБ</option>
+                    <option value="СберБанк">СберБанк</option>
+                    <option value="Т-Банк">Т-Банк</option>
+                </select>
+            </label>
+            <label>Банк 2
+                <select id="bank2">
+                    <option value="Альфа-Банк" selected>Альфа-Банк</option>
+                    <option value="ВТБ">ВТБ</option>
+                    <option value="СберБанк">СберБанк</option>
+                    <option value="Т-Банк">Т-Банк</option>
+                </select>
+            </label>
+            <label>Категория
+                <select id="category">
+                    <option value="deposits" selected>Вклады</option>
+                    <option value="savings">Накопительные счета</option>
+                    <option value="cards">Карты</option>
+                    <option value="credits">Кредиты</option>
+                    <option value="mortgage">Ипотека</option>
+                    <option value="investments">Инвестиции</option>
+                    <option value="business_credits">Кредиты для бизнеса</option>
+                    <option value="rko">РКО</option>
+                    <option value="acquiring">Эквайринг</option>
+                </select>
+            </label>
+            <label>Сегмент
+                <select id="segment">
+                    <option value="" selected>Все</option>
+                    <option value="retail">Розница</option>
+                    <option value="smb">SMB</option>
+                </select>
+            </label>
+        </form>
+
+        <div id="compareStatus" class="vs-divider">Выберите банки и категорию, нажмите «Сравнить».</div>
+
+        <section id="summarySection" class="compare-summary" style="display:none;"></section>
+
+        <section class="compare-cols" id="compareCols" style="display:none;">
+            <div class="compare-col" id="leftCol">
+                <h3 id="leftTitle">—</h3>
+                <div class="bank-meta" id="leftMeta">—</div>
+                <div id="leftBody"></div>
+            </div>
+            <div class="compare-col" id="rightCol">
+                <h3 id="rightTitle">—</h3>
+                <div class="bank-meta" id="rightMeta">—</div>
+                <div id="rightBody"></div>
+            </div>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '—';
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function formatRate(rate) {
+            if (rate === null || rate === undefined) return '—';
+            if (Math.abs(rate) >= 100) return rate.toFixed(0);
+            return Number(rate).toFixed(2).replace(/\.?0+$/, '') + '%';
+        }
+
+        async function doCompare() {
+            const bank1 = document.getElementById('bank1').value;
+            const bank2 = document.getElementById('bank2').value;
+            const category = document.getElementById('category').value;
+            const segment = document.getElementById('segment').value;
+            const status = document.getElementById('compareStatus');
+            const summary = document.getElementById('summarySection');
+            const cols = document.getElementById('compareCols');
+
+            if (bank1 === bank2) {
+                status.innerHTML = '<span style="color:var(--danger)">⚠️ Выберите два разных банка.</span>';
+                summary.style.display = 'none';
+                cols.style.display = 'none';
+                return;
+            }
+
+            status.textContent = 'Загрузка…';
+            summary.style.display = 'none';
+            cols.style.display = 'none';
+
+            try {
+                let url = `/api/compare?bank1=${encodeURIComponent(bank1)}` +
+                          `&bank2=${encodeURIComponent(bank2)}` +
+                          `&category=${encodeURIComponent(category)}`;
+                if (segment) url += `&segment=${encodeURIComponent(segment)}`;
+                url += `&_=${Date.now()}`;
+                const data = await api(url);
+                renderCompare(data);
+                status.textContent = `${data.category_label} · ${data.summary.left_product_count} vs ${data.summary.right_product_count} продуктов`;
+            } catch (err) {
+                status.innerHTML = `<span style="color:var(--danger)">⚠️ ${escapeHtml(err.message)}</span>`;
+            }
+        }
+
+        function renderSummaryCard(label, value, modifier) {
+            const cls = modifier ? ` ${modifier}` : '';
+            return `<div class="stat${cls}"><span class="num">${value}</span><span class="label">${escapeHtml(label)}</span></div>`;
+        }
+
+        function renderProductList(products) {
+            if (!products || products.length === 0) {
+                return '<div class="compare-empty">Нет продуктов по выбранным фильтрам.</div>';
+            }
+            return products.map(p => {
+                const rate = p.rate;
+                const rateClass = (rate === null || rate === undefined) ? 'pnull' : '';
+                const conditions = p.conditions ? `<div class="pmeta">${escapeHtml(p.conditions)}</div>` : '';
+                const segSrc = `<div class="pmeta">${escapeHtml(p.segment || '—')} · ${escapeHtml(p.source || '—')}</div>`;
+                return `
+                    <div class="product-row">
+                        <div>
+                            <div class="pname">${escapeHtml(p.product_name)}</div>
+                            ${conditions}
+                            ${segSrc}
+                        </div>
+                        <div class="prate ${rateClass}">${formatRate(rate)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCompare(data) {
+            const summary = document.getElementById('summarySection');
+            const cols = document.getElementById('compareCols');
+            const s = data.summary;
+            const leftBank = data.left_bank;
+            const rightBank = data.right_bank;
+            const label = data.category_label;
+
+            // Summary cards
+            let cards = '';
+            cards += renderSummaryCard(`${leftBank} · ⌀ ставка`, formatRate(s.left_avg_rate));
+            cards += renderSummaryCard(`${rightBank} · ⌀ ставка`, formatRate(s.right_avg_rate));
+            const delta = s.delta_avg_pct;
+            let deltaClass = '';
+            if (delta !== null && delta !== undefined) {
+                if (delta > 0) deltaClass = 'delta-positive';
+                else if (delta < 0) deltaClass = 'delta-negative';
+            }
+            cards += renderSummaryCard(`Δ (${rightBank} − ${leftBank})`,
+                delta === null || delta === undefined ? '—' : (delta > 0 ? '+' : '') + formatRate(delta),
+                deltaClass);
+            cards += renderSummaryCard(`${leftBank} · изм. 30д`, s.left_change_count_30d);
+            cards += renderSummaryCard(`${rightBank} · изм. 30д`, s.right_change_count_30d);
+            cards += renderSummaryCard(`Продуктов ${leftBank} / ${rightBank}`,
+                `${s.left_product_count} / ${s.right_product_count}`);
+            summary.innerHTML = cards;
+            summary.style.display = 'grid';
+
+            // Column headers + product lists
+            document.getElementById('leftTitle').textContent = `${leftBank}`;
+            document.getElementById('rightTitle').textContent = `${rightBank}`;
+            document.getElementById('leftMeta').textContent =
+                `${label}${data.segment ? ' · ' + data.segment : ''} · max ${formatRate(s.left_max_rate)}`;
+            document.getElementById('rightMeta').textContent =
+                `${label}${data.segment ? ' · ' + data.segment : ''} · max ${formatRate(s.right_max_rate)}`;
+            document.getElementById('leftBody').innerHTML = renderProductList(data.left_products);
+            document.getElementById('rightBody').innerHTML = renderProductList(data.right_products);
+            cols.style.display = 'grid';
+        }
+
+        document.getElementById('compareBtn').addEventListener('click', doCompare);
+        // Run an initial compare so the page isn't empty on first load
+        doCompare();
+    </script>
+</body>
+</html>

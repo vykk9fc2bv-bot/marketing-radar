@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-07-15T18:13:31.752096+00:00",
+  "workspace": "/Users/dimabragin/Desktop/marketing-radar",
+  "service_url": "http://127.0.0.1:8800",
+  "tests_exit_code": 0,
+  "evidence_files": [
+    {
+      "path": "black-box-write-evidence.json",
+      "size": 11091,
+      "sha256": "c31b2017ad3d78ecb569c12c49e9e709c6c4a8364bde8363c5c027a7872f0821"
+    },
+    {
+      "path": "db-provenance.json",
+      "size": 11897,
+      "sha256": "968917fced81fd0f587a4dd0a722bbccbcfc5230935f81db31b424d8ed80f5e0"
+    },
+    {
+      "path": "desktop-opportunities.png",
+      "size": 158016,
+      "sha256": "48a746dc01de1b895408ad788874f86fe9786aea561b663a4507fe62cfd74d60"
+    },
+    {
+      "path": "desktop-reviews.png",
+      "size": 181950,
+      "sha256": "32c8adf14dc6b04d1927f01c785a0ff17f4f63c99a10c584e78e120a094ab451"
+    },
+    {
+      "path": "http-evidence.json",
+      "size": 17198,
+      "sha256": "8325176b83fc2392aa235346b902b3efb856c84d2510c2aec4cec1621ee72596"
+    },
+    {
+      "path": "migration-seed-output.json",
+      "size": 1560,
+      "sha256": "48b250b2a95edd525a6ad5e553fc1b147dc43141bcd01165711be8eb92312c9c"
+    },
+    {
+      "path": "mobile-webkit-opportunities.png",
+      "size": 225485,
+      "sha256": "4164a2f98e44b0c80ef56eba4ef59eeb33a843232f31315c6213de27465e43b2"
+    },
+    {
+      "path": "mobile-webkit-reviews.png",
+      "size": 235212,
+      "sha256": "1e7cdf5607a85d7f964fde0d8fa960e5ff5f186f91152ac76b85383664bb72c1"
+    },
+    {
+      "path": "test-output.json",
+      "size": 1213,
+      "sha256": "5ed65afa2fef5f9f0e80158d9481debf79398922b10aeaf7c6da451de8e87282"
+    },
+    {
+      "path": "workspace-manifest.json",
+      "size": 5638,
+      "sha256": "45fa1a1773ea98d5a96bee2d0f9cad396ff66ec6246a33e790d31324fff7d0f0"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — История продукта #{{ product_id }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1 id="productTitle">История продукта #{{ product_id }}</h1>
+            <div class="header-actions">
+                <a href="/products" class="btn btn-default">← К продуктам</a>
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить</button>
+            </div>
+        </header>
+
+        <section class="card" id="productMeta" style="display:none;">
+            <h3 id="productName">…</h3>
+            <div id="productFacts" class="content-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));"></div>
+        </section>
+
+        <section class="card">
+            <h3>📈 Хронология изменений</h3>
+            <div id="timelineContainer">
+                <div class="empty-state">
+                    Загрузка…
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        const PRODUCT_ID = {{ product_id }};
+
+        const TYPE_LABELS = {
+            new_product: 'Новый продукт',
+            new_rate:    'Изменение ставки',
+            rate:        'Изменение ставки',
+            removed:     'Продукт удалён',
+            fee_change:  'Изменение условий',
+            conditions:  'Изменение условий',
+            promo:       'Промо-кампания'
+        };
+
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '—';
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function formatRate(r) {
+            if (r === null || r === undefined) return '—';
+            return Number(r).toFixed(2).replace(/\.00$/, '') + '%';
+        }
+
+        function renderProductMeta(product) {
+            document.getElementById('productMeta').style.display = 'block';
+            const name = product.product_name || '(без названия)';
+            const bank = product.bank_name || '?';
+            const cat = product.category_ru || product.category || '';
+            document.getElementById('productName').textContent = `${bank} · ${name}`;
+            document.getElementById('productTitle').textContent = `История: ${name}`;
+            const sourceMeta = product.data_source || {};
+            const facts = [
+                { label: 'Банк',        value: bank },
+                { label: 'Категория',   value: cat || '—' },
+                { label: 'Сегмент',     value: product.segment || '—' },
+                { label: 'Текущая ставка', value: formatRate(product.rate) },
+                {
+                    label: 'Источник',
+                    value: sourceMeta.source_label || product.source || '—',
+                    badge: renderSourceConfidenceBadge(sourceMeta),
+                },
+            ];
+            document.getElementById('productFacts').innerHTML = facts.map(f => `
+                <div class="stat-card">
+                    <div class="stat-value" style="font-size: 1.1rem; word-break: break-word;">${escapeHtml(f.value)}</div>
+                    ${f.badge || ''}
+                    <div class="stat-label">${escapeHtml(f.label)}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderTimeline(history) {
+            const c = document.getElementById('timelineContainer');
+            if (!history || history.length === 0) {
+                c.innerHTML = `
+                    <div class="empty-state">
+                        Изменений пока нет.
+                        <div class="hint">История начнёт наполняться после следующего cron-прогона
+                            <code>mkt-radar-monitor</code> (следующий запуск: ежедневно 04:00 МСК).</div>
+                    </div>`;
+                return;
+            }
+            c.innerHTML = `<ul class="timeline">${history.map(h => {
+                const ct = h.change_type || '?';
+                const label = TYPE_LABELS[ct] || ct;
+                const date = h.detected_at || h.snapshot_date || '';
+                let diffHtml = '';
+                if (ct === 'new_rate' || ct === 'rate') {
+                    diffHtml = `<div class="timeline-diff">
+                        <span class="old">${escapeHtml(h.old_value)}%</span> →
+                        <span class="new">${escapeHtml(h.new_value)}%</span>
+                    </div>`;
+                } else if (ct === 'new_product') {
+                    diffHtml = `<div class="timeline-diff">${escapeHtml((h.new_value || '').slice(0, 200))}</div>`;
+                } else if (ct === 'removed') {
+                    diffHtml = `<div class="timeline-diff">${escapeHtml((h.old_value || '').slice(0, 200))}</div>`;
+                } else if (ct === 'fee_change' || ct === 'conditions' || ct === 'promo') {
+                    diffHtml = `<div class="timeline-diff">
+                        <div class="old">${escapeHtml((h.old_value || '').slice(0, 200))}</div>
+                        <div class="new">${escapeHtml((h.new_value || '').slice(0, 200))}</div>
+                    </div>`;
+                }
+                return `
+                    <li class="timeline-item">
+                        <span class="timeline-dot ${ct}"></span>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <span class="timeline-type">${escapeHtml(label)}</span>
+                                <span class="timeline-date">${escapeHtml(date)}</span>
+                            </div>
+                            ${diffHtml}
+                            <span class="timeline-source">${escapeHtml(h.source_label || h.source || '—')}</span>
+                        </div>
+                    </li>`;
+            }).join('')}</ul>`;
+        }
+
+        async function loadHistory() {
+            try {
+                const data = await api(`/api/products/${PRODUCT_ID}/history`);
+                if (data.product) renderProductMeta(data.product);
+                renderTimeline(data.history || []);
+            } catch (err) {
+                console.error('history load failed:', err);
+                document.getElementById('timelineContainer').innerHTML =
+                    `<div class="empty-state">⚠️ Ошибка загрузки: ${escapeHtml(err.message || String(err))}</div>`;
+            }
+        }
+
+        document.getElementById('refreshBtn').addEventListener('click', loadHistory);
+        loadHistory();
+    </script>
+</body>
+</html>

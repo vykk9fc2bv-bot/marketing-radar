@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Матрица банк × продукт</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .matrix-wrap {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+        @media (min-width: 769px) {
+            .content {
+                width: auto;
+                min-width: 0;
+            }
+        }
+        .matrix-grid {
+            width: 100%;
+            min-width: 100%;
+            table-layout: fixed;
+            border-collapse: separate;
+            border-spacing: 4px;
+        }
+        .matrix-grid th,
+        .matrix-grid td {
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            text-align: center;
+            vertical-align: middle;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        .matrix-grid thead th {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        .matrix-grid thead th.cat-col {
+            background: transparent;
+            border: none;
+            text-align: left;
+            width: 150px;
+            min-width: 150px;
+            font-weight: 500;
+            color: var(--text-muted, rgba(255,255,255,0.7));
+        }
+        .matrix-grid thead th.baseline-header {
+            background: linear-gradient(145deg, rgba(76, 175, 120, 0.24), rgba(51, 122, 83, 0.16));
+            border-color: rgba(113, 210, 151, 0.42);
+            box-shadow: inset 0 0 0 1px rgba(113, 210, 151, 0.08);
+            color: rgba(229, 255, 238, 0.96);
+        }
+        .baseline-kicker {
+            display: block;
+            margin-top: 0.2rem;
+            color: rgba(171, 238, 196, 0.92);
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .matrix-grid tbody th {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: left;
+            font-weight: 500;
+        }
+        .matrix-cell {
+            font-size: 0.92rem;
+            line-height: 1.35;
+            cursor: default;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .matrix-cell:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+        .matrix-cell .cell-product {
+            display: block;
+            min-height: 2.65em;
+            color: rgba(255, 255, 255, 0.96);
+            font-size: 0.9rem;
+            font-weight: 650;
+            line-height: 1.3;
+        }
+        .matrix-cell .cell-rate {
+            display: block;
+            margin-top: 0.35rem;
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.78rem;
+        }
+        .matrix-cell .cell-comparison {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin-top: 0.5rem;
+            padding: 0.22rem 0.55rem;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.18);
+            font-size: 0.74rem;
+            font-weight: 650;
+            white-space: normal;
+            justify-content: center;
+        }
+        .comparison-better { color: rgba(146, 239, 178, 0.98); }
+        .comparison-worse { color: rgba(255, 159, 170, 0.98); }
+        .comparison-equal { color: rgba(255, 220, 139, 0.98); }
+        .comparison-neutral { color: rgba(209, 213, 221, 0.78); }
+        .comparison-baseline { color: rgba(181, 245, 204, 0.98); }
+        .matrix-cell .cell-changes {
+            font-size: 0.7rem;
+            margin-top: 0.45rem;
+            display: block;
+            color: rgba(255, 255, 255, 0.62);
+        }
+        .matrix-cell.severity-stable {
+            background: rgba(120, 130, 145, 0.18);
+        }
+        .matrix-cell.severity-info {
+            background: rgba(64, 156, 255, 0.20);
+        }
+        .matrix-cell.severity-warning {
+            background: rgba(245, 188, 66, 0.22);
+        }
+        .matrix-cell.severity-critical {
+            background: rgba(201, 53, 69, 0.30);
+            border-color: rgba(232, 93, 111, 0.55);
+        }
+        .matrix-cell.baseline-cell,
+        .matrix-empty.baseline-cell {
+            background: linear-gradient(145deg, rgba(76, 175, 120, 0.20), rgba(36, 96, 62, 0.14));
+            border: 1px solid rgba(113, 210, 151, 0.34);
+            color: rgba(229, 255, 238, 0.96);
+        }
+        .matrix-cell.baseline-cell:hover {
+            box-shadow: 0 6px 18px rgba(28, 94, 55, 0.28);
+        }
+        .matrix-empty {
+            background: rgba(255, 255, 255, 0.02);
+            color: rgba(255, 255, 255, 0.30);
+            font-style: italic;
+        }
+        .matrix-legend {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.75);
+        }
+        .matrix-legend .swatch {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            margin-right: 0.4rem;
+            vertical-align: middle;
+        }
+        .stats-row {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .stats-row .stat {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.75rem 1.25rem;
+            border-radius: 12px;
+            min-width: 140px;
+        }
+        .stats-row .stat .num {
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: block;
+        }
+        .stats-row .stat .label {
+            font-size: 0.8rem;
+            opacity: 0.75;
+        }
+        @media (max-width: 720px) {
+            .matrix-grid {
+                width: auto;
+                table-layout: auto;
+            }
+            .matrix-grid th,
+            .matrix-grid td { min-width: 150px; padding: 0.65rem 0.6rem; font-size: 0.82rem; }
+            .matrix-cell .cell-product { font-size: 0.82rem; }
+        }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1>🔲 Матрица банк × продукт</h1>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить</button>
+            </div>
+        </header>
+
+        <div class="filters-bar">
+            <button class="filter-chip active" data-segment="">Все сегменты</button>
+            <button class="filter-chip" data-segment="retail">Розница</button>
+            <button class="filter-chip" data-segment="smb">SMB</button>
+        </div>
+
+        <div class="filters-bar">
+            <button class="filter-chip active" data-category="">4 ключевых</button>
+            <button id="toggleAllCategories" class="filter-chip" type="button">Показать все категории</button>
+            <span style="opacity:0.55; font-size:0.8rem; align-self:center;">(депозиты · карты · кредиты · ипотека)</span>
+        </div>
+
+        <div class="stats-row" id="statsRow">
+            <div class="stat"><span class="num" id="statProducts">—</span><span class="label">Продуктов</span></div>
+            <div class="stat"><span class="num" id="statBanks">—</span><span class="label">Банков</span></div>
+            <div class="stat"><span class="num" id="statCategories">—</span><span class="label">Категорий</span></div>
+            <div class="stat"><span class="num" id="statCritical">—</span><span class="label">Critical ячеек</span></div>
+        </div>
+
+        <section class="card">
+            <div id="matrixStatus" style="margin-bottom:0.6rem; color: var(--text-muted, rgba(255,255,255,0.7));">
+                Загрузка…
+            </div>
+            <div class="matrix-wrap">
+                <table class="matrix-grid" id="matrixGrid">
+                    <thead><tr><th class="cat-col">Категория</th></tr></thead>
+                    <tbody><tr><td class="matrix-empty">Загрузка…</td></tr></tbody>
+                </table>
+            </div>
+            <div class="matrix-legend" aria-label="Легенда сравнения">
+                <span><span class="swatch" style="background:rgba(76,175,120,0.55)"></span>● база Сбера</span>
+                <span class="comparison-better">▲ лучше Сбера</span>
+                <span class="comparison-worse">▼ хуже Сбера</span>
+                <span class="comparison-equal">≈ на уровне Сбера</span>
+                <span class="comparison-neutral">? недостаточно сопоставимых данных</span>
+            </div>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        let activeSegment = '';
+        let activeCategory = '';
+        let showAllCategories = false;  // Sprint 41: default to 5 key categories
+
+        // Four "key" categories that always show by default; the rest are
+        // gated behind the "Показать все категории" toggle. The backend also
+        // filters out MATRIX_HIDDEN_CATEGORIES, so this list stays in sync with
+        // the owner's product decision (no "savings" row in the matrix).
+        const KEY_CATEGORIES = ['deposits', 'cards', 'credits', 'mortgage'];
+        // Defense-in-depth: the backend already excludes these, but the client
+        // also filters so a stale API / older cached template can never re-show
+        // a row the owner removed.
+        const MATRIX_HIDDEN_CLIENT = new Set(['savings']);
+
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '—';
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function formatRate(rate) {
+            if (rate === null || rate === undefined) return '—';
+            if (Math.abs(rate) >= 100) return rate.toFixed(0);
+            return Number(rate).toFixed(2).replace(/\.?0+$/, '') + '%';
+        }
+
+        async function loadMatrix() {
+            const status = document.getElementById('matrixStatus');
+            const grid = document.getElementById('matrixGrid');
+            status.textContent = 'Загрузка…';
+            try {
+                let url = '/api/matrix?';
+                if (activeSegment) url += `segment=${encodeURIComponent(activeSegment)}&`;
+                if (activeCategory) url += `category=${encodeURIComponent(activeCategory)}&`;
+                url += '_=' + Date.now();
+                const data = await api(url);
+                renderMatrix(data);
+                const visibleCats = (!showAllCategories && activeCategory === '')
+                    ? Math.min(data.categories.length, KEY_CATEGORIES.length)
+                    : data.categories.length;
+                status.textContent =
+                    `Загружено: ${data.totals.products} продуктов, ${data.banks.length} банков, ${visibleCats} из ${data.categories.length} категорий`;
+            } catch (err) {
+                status.innerHTML = `<span style="color:var(--danger)">⚠️ ${escapeHtml(err.message)}</span>`;
+            }
+        }
+
+        function renderMatrix(data) {
+            const grid = document.getElementById('matrixGrid');
+            const banks = data.banks;
+            let cats = data.categories;
+            const labels = data.category_labels || {};
+
+            // Defense-in-depth: never show rows the owner removed from the matrix.
+            cats = cats.filter(c => !MATRIX_HIDDEN_CLIENT.has(c));
+
+            // Sprint 41: by default show only the 4 key categories. Toggle adds the rest.
+            if (!showAllCategories && activeCategory === '') {
+                cats = cats.filter(c => KEY_CATEGORIES.includes(c));
+            }
+
+            // Stats
+            let criticalCells = 0;
+            for (const cat of cats) {
+                for (const bank of banks) {
+                    const cell = data.matrix[cat] && data.matrix[cat][bank];
+                    if (cell && cell.severity === 'critical') criticalCells++;
+                }
+            }
+            document.getElementById('statProducts').textContent = data.totals.products;
+            document.getElementById('statBanks').textContent = data.totals.banks_with_products;
+            document.getElementById('statCategories').textContent = data.totals.categories;
+            document.getElementById('statCritical').textContent = criticalCells;
+
+            if (cats.length === 0 || banks.length === 0) {
+                grid.innerHTML = `<thead><tr><th class="cat-col">—</th></tr></thead>` +
+                    `<tbody><tr><td class="matrix-empty">Нет данных по выбранным фильтрам.</td></tr></tbody>`;
+                return;
+            }
+
+            // Header row: Sber is the first, visibly marked baseline column.
+            let headerHtml = '<thead><tr><th class="cat-col">Категория</th>';
+            for (const bank of banks) {
+                const isBaseline = bank === data.baseline_bank;
+                headerHtml += `<th class="${isBaseline ? 'baseline-header' : ''}">` +
+                    `${escapeHtml(bank)}` +
+                    `${isBaseline ? '<span class="baseline-kicker">● база сравнения</span>' : ''}</th>`;
+            }
+            headerHtml += '</tr></thead>';
+
+            // Body: one named representative offer plus an honest comparison badge.
+            let bodyHtml = '<tbody>';
+            for (const cat of cats) {
+                const label = labels[cat] || cat;
+                bodyHtml += `<tr><th>${escapeHtml(label)} <span style="opacity:0.55; font-weight:400; font-size:0.75rem;">(${escapeHtml(cat)})</span></th>`;
+                for (const bank of banks) {
+                    const isBaseline = bank === data.baseline_bank;
+                    const baselineClass = isBaseline ? ' baseline-cell' : '';
+                    const cell = data.matrix[cat] && data.matrix[cat][bank];
+                    if (!cell) {
+                        bodyHtml += `<td class="matrix-empty${baselineClass}" title="${escapeHtml(bank)} · ${escapeHtml(label)}: нет продукта">Нет данных</td>`;
+                        continue;
+                    }
+
+                    const sev = cell.severity || 'stable';
+                    const cc = cell.change_count_30d || 0;
+                    const crit = cell.has_critical ? ' ⚠️' : '';
+                    const product = cell.representative_product || {};
+                    const comparison = cell.comparison || {
+                        state: 'neutral', symbol: '?', label: 'недостаточно данных'
+                    };
+                    const metricText = cell.metric_value === null || cell.metric_value === undefined
+                        ? 'Сопоставимого числового условия нет'
+                        : `${cell.metric_label}: ${formatRate(cell.metric_value)}`;
+                    const sourceBadge = renderSourceConfidenceBadge(product.data_source);
+                    const title = `${bank} · ${label}\n${product.product_name || 'Нет продукта'}\n${metricText}\n${comparison.label}\nИсточник: ${product.data_source?.source_label || product.source || '—'}\nВсего продуктов в категории: ${cell.product_count}\nИзменений (30д): ${cc}${crit}\nПоследнее: ${cell.latest_change_at || '—'}`;
+                    bodyHtml += `
+                        <td class="matrix-cell severity-${sev}${baselineClass}"
+                            aria-label="${escapeHtml(title)}"
+                            title="${escapeHtml(title)}">
+                            <span class="cell-product">${escapeHtml(product.product_name || 'Без названия')}</span>
+                            <span class="cell-rate">${escapeHtml(metricText)}</span>
+                            ${sourceBadge}
+                            <span class="cell-comparison comparison-${escapeHtml(comparison.state)}">${escapeHtml(comparison.symbol)} ${escapeHtml(comparison.label)}</span>
+                            <span class="cell-changes">${cc} изм. за 30д${crit}</span>
+                        </td>`;
+                }
+                bodyHtml += '</tr>';
+            }
+            bodyHtml += '</tbody>';
+
+            grid.innerHTML = headerHtml + bodyHtml;
+        }
+
+        document.querySelectorAll('.filter-chip[data-segment]').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('.filter-chip[data-segment]').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                activeSegment = b.dataset.segment;
+                loadMatrix();
+            });
+        });
+        document.getElementById('toggleAllCategories').addEventListener('click', (e) => {
+            showAllCategories = !showAllCategories;
+            e.target.textContent = showAllCategories ? 'Скрыть лишние категории' : 'Показать все категории';
+            e.target.classList.toggle('active', showAllCategories);
+            loadMatrix();
+        });
+        document.querySelectorAll('.filter-chip[data-category]').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('.filter-chip[data-category]').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                activeCategory = b.dataset.category;
+                loadMatrix();
+            });
+        });
+        document.getElementById('refreshBtn').addEventListener('click', loadMatrix);
+        loadMatrix();
+    </script>
+</body>
+</html>

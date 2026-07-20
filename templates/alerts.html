@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Алерты</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1>🔔 Лента алертов</h1>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить</button>
+                <button id="ackAllBtn" class="btn btn-default">✓ Прочитать все</button>
+            </div>
+        </header>
+
+        <section class="card">
+            <h3>Фильтры</h3>
+            <div class="filters-bar">
+                <span class="filter-chip" style="background:transparent;border:none;color:var(--text-muted);cursor:default;">Серьёзность:</span>
+                <button class="filter-chip active" data-severity="">Все</button>
+                <button class="filter-chip severity-critical" data-severity="critical">Critical <span id="cnt-critical">(0)</span></button>
+                <button class="filter-chip severity-warning" data-severity="warning">Warning <span id="cnt-warning">(0)</span></button>
+                <button class="filter-chip" data-severity="info">Info <span id="cnt-info">(0)</span></button>
+            </div>
+            <div class="filters-bar">
+                <span class="filter-chip" style="background:transparent;border:none;color:var(--text-muted);cursor:default;">Банк:</span>
+                <button class="filter-chip active" data-bank="">Все</button>
+                <button class="filter-chip" data-bank="СберБанк">СберБанк</button>
+                <button class="filter-chip" data-bank="Альфа-Банк">Альфа-Банк</button>
+                <button class="filter-chip" data-bank="ВТБ">ВТБ</button>
+                <button class="filter-chip" data-bank="Т-Банк">Т-Банк</button>
+            </div>
+            <div class="filters-bar">
+                <span class="filter-chip" style="background:transparent;border:none;color:var(--text-muted);cursor:default;">Тип:</span>
+                <button class="filter-chip active" data-ct="">Все</button>
+                <button class="filter-chip" data-ct="new_rate">Изменение ставки</button>
+                <button class="filter-chip" data-ct="new_product">Новый продукт</button>
+                <button class="filter-chip" data-ct="fee_change">Условия</button>
+                <button class="filter-chip" data-ct="promo">Промо</button>
+                <button class="filter-chip" data-ct="removed">Удалён</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h3 id="resultTitle">Загрузка…</h3>
+            <div id="alertsContainer">
+                <div class="empty-state">Загрузка…</div>
+            </div>
+            <div class="pagination" id="paginationBar"></div>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        const STATE = {
+            severity: '',
+            bank: '',
+            change_type: '',
+            page: 1,
+            pageSize: 20,
+            total: 0,
+        };
+
+        const TYPE_LABELS = {
+            new_rate: 'Изменение ставки',
+            new_product: 'Новый продукт',
+            removed: 'Удалён',
+            fee_change: 'Изменение условий',
+            conditions: 'Изменение условий',
+            promo: 'Промо',
+            rate: 'Изменение ставки'
+        };
+
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '—';
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function renderAlertItem(a) {
+            const sev = a.severity || 'info';
+            const ctLabel = TYPE_LABELS[a.change_type] || a.change_type || '—';
+            const dateStr = formatDateTime(a.created_at || a.detected_at);
+            const historyLink = a.history_link
+                ? `<a href="${escapeHtml(a.history_link)}" class="btn btn-link" style="min-height:32px;padding:0.3rem 0.6rem;font-size:0.8rem;">📈 История</a>`
+                : '';
+            const ackBtn = !a.acknowledged
+                ? `<button class="btn btn-default ack-btn" data-id="${a.id}" style="min-height:32px;padding:0.3rem 0.6rem;font-size:0.8rem;">✓</button>`
+                : `<span class="severity-pill info" style="opacity:0.5;">Прочитано</span>`;
+            return `
+                <div class="alert-item severity-${sev}" data-id="${a.id}" style="background:var(--bg-card);border:1px solid var(--border);border-left:4px solid var(--${sev === 'critical' ? 'danger' : sev === 'warning' ? 'warning' : 'primary'});border-radius:var(--radius);padding:0.85rem;margin-bottom:0.6rem;">
+                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.4rem;">
+                        <span class="severity-pill ${sev}">${sev}</span>
+                        <span style="color:var(--text-muted);font-size:0.8rem;">${escapeHtml(dateStr)}</span>
+                    </div>
+                    <div style="margin-bottom:0.4rem;font-weight:500;">${escapeHtml(a.message || '')}</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;justify-content:space-between;">
+                        <span style="color:var(--text-muted);font-size:0.8rem;">${escapeHtml(ctLabel)}${a.source ? ' · ' + escapeHtml(a.source) : ''}</span>
+                        <span style="display:flex;gap:0.4rem;">${historyLink}${ackBtn}</span>
+                    </div>
+                </div>`;
+        }
+
+        async function loadAlerts() {
+            const c = document.getElementById('alertsContainer');
+            c.innerHTML = `<div class="empty-state">Загрузка…</div>`;
+            const params = new URLSearchParams();
+            if (STATE.severity) params.set('severity', STATE.severity);
+            if (STATE.bank)     params.set('bank', STATE.bank);
+            if (STATE.change_type) params.set('change_type', STATE.change_type);
+            params.set('limit', STATE.pageSize);
+            params.set('offset', (STATE.page - 1) * STATE.pageSize);
+            params.set('_', Date.now());
+            try {
+                const data = await api('/api/alerts?' + params.toString());
+                STATE.total = data.total || 0;
+                // Update breakdown chips
+                const sb = data.severity_breakdown || {};
+                for (const k of ['critical','warning','info']) {
+                    const el = document.getElementById('cnt-' + k);
+                    if (el) el.textContent = '(' + (sb[k] || 0) + ')';
+                }
+                // Update badge
+                const badge = document.getElementById('alertCount');
+                if (STATE.total > 0) {
+                    badge.textContent = STATE.total;
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+                document.getElementById('resultTitle').textContent =
+                    `Найдено: ${data.total} (показано ${data.items.length}, страница ${STATE.page})`;
+                if (!data.items.length) {
+                    c.innerHTML = `<div class="empty-state">
+                        Алертов нет — либо ни один из фильтров не сработал,
+                        <div class="hint">либо cron <code>mkt-radar-monitor</code> ещё не собрал данные.</div>
+                    </div>`;
+                } else {
+                    c.innerHTML = data.items.map(renderAlertItem).join('');
+                }
+                renderPagination();
+                bindAckButtons();
+            } catch (err) {
+                c.innerHTML = `<div class="empty-state">⚠️ ${escapeHtml(err.message || String(err))}</div>`;
+            }
+        }
+
+        function renderPagination() {
+            const bar = document.getElementById('paginationBar');
+            const pages = Math.ceil(STATE.total / STATE.pageSize);
+            if (pages <= 1) { bar.innerHTML = ''; return; }
+            const cur = STATE.page;
+            const buttons = [];
+            buttons.push(`<button class="btn btn-default" data-page="${cur-1}" ${cur===1?'disabled':''}>‹</button>`);
+            const winSize = 5;
+            const lo = Math.max(1, cur - Math.floor(winSize/2));
+            const hi = Math.min(pages, lo + winSize - 1);
+            for (let p = lo; p <= hi; p++) {
+                buttons.push(`<button class="btn ${p===cur?'btn-primary':'btn-default'}" data-page="${p}" style="${p!==cur?'min-width:38px;':''}">${p}</button>`);
+            }
+            buttons.push(`<button class="btn btn-default" data-page="${cur+1}" ${cur===pages?'disabled':''}>›</button>`);
+            bar.innerHTML = buttons.join('');
+            bar.querySelectorAll('button[data-page]').forEach(b => {
+                b.addEventListener('click', () => {
+                    const p = parseInt(b.dataset.page);
+                    if (p >= 1 && p <= pages) { STATE.page = p; loadAlerts(); window.scrollTo(0, 0); }
+                });
+            });
+        }
+
+        function bindAckButtons() {
+            document.querySelectorAll('.ack-btn').forEach(b => {
+                b.addEventListener('click', async () => {
+                    try {
+                        await apiPost(`/api/alerts/${b.dataset.id}/acknowledge`, {});
+                        showToast('✓ Алерт прочитан', 'success');
+                        loadAlerts();
+                    } catch (err) {
+                        showToast('⚠️ ' + err.message, 'error');
+                    }
+                });
+            });
+        }
+
+        // Filter chip handlers
+        document.querySelectorAll('[data-severity]').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('[data-severity]').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                STATE.severity = b.dataset.severity;
+                STATE.page = 1;
+                loadAlerts();
+            });
+        });
+        document.querySelectorAll('[data-bank]').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('[data-bank]').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                STATE.bank = b.dataset.bank;
+                STATE.page = 1;
+                loadAlerts();
+            });
+        });
+        document.querySelectorAll('[data-ct]').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('[data-ct]').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                STATE.change_type = b.dataset.ct;
+                STATE.page = 1;
+                loadAlerts();
+            });
+        });
+
+        document.getElementById('refreshBtn').addEventListener('click', loadAlerts);
+        document.getElementById('ackAllBtn').addEventListener('click', async () => {
+            const sev = STATE.severity || '';
+            const params = sev ? '?severity=' + encodeURIComponent(sev) : '';
+            try {
+                const r = await apiPost('/api/alerts/acknowledge-all' + params, {});
+                showToast(`✓ Прочитано: ${r.updated}`, 'success');
+                loadAlerts();
+            } catch (err) {
+                showToast('⚠️ ' + err.message, 'error');
+            }
+        });
+
+        loadAlerts();
+    </script>
+</body>
+</html>

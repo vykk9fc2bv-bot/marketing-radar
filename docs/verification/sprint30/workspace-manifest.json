@@ -1,0 +1,162 @@
+{
+  "git_repository": false,
+  "note": "This pre-existing user workspace has no .git directory; SHA-256 file manifest substitutes for an unavailable repo diff.",
+  "files": [
+    {
+      "path": "README.md",
+      "size": 62756,
+      "mtime": "2026-07-15T17:50:26.493002+00:00",
+      "sha256": "19d448eccc2c795734bac458e59028fad5a717e7ec6986f430556715b0c5a4fc"
+    },
+    {
+      "path": "app/config.py",
+      "size": 604,
+      "mtime": "2026-07-15T17:35:03.629195+00:00",
+      "sha256": "6768a69527192daa8607095cb69eeaf622add1b097dbb91fb706a15f794f9000"
+    },
+    {
+      "path": "app/database.py",
+      "size": 8146,
+      "mtime": "2026-07-15T17:40:51.512956+00:00",
+      "sha256": "c1be4f93acab19ea5a9d8d4e111068478fc504298dd1835ffee2a1588e702089"
+    },
+    {
+      "path": "app/main.py",
+      "size": 41016,
+      "mtime": "2026-07-15T18:06:03.791199+00:00",
+      "sha256": "abfb231581b5ec352f7e87bdd14d527e4c163173ee8fafa2d775f8b92d2db7f2"
+    },
+    {
+      "path": "app/services/review_sentiment.py",
+      "size": 16036,
+      "mtime": "2026-07-15T17:33:31.089801+00:00",
+      "sha256": "7df8668195221017ca0a4611332133f28042fad6808570a3c2a83019e6b49c61"
+    },
+    {
+      "path": "app/services/opportunity_windows.py",
+      "size": 14189,
+      "mtime": "2026-07-15T18:05:05.507299+00:00",
+      "sha256": "9ed315365e32a137751fecc5b3b16cf730aed91039d6e0e16f234ce28f486d39"
+    },
+    {
+      "path": "data/_migrate_sprint30_sentiment_opportunities.py",
+      "size": 1184,
+      "mtime": "2026-07-15T17:33:31.097171+00:00",
+      "sha256": "f6fcb19e00bf6706c2559177569fb674ceb0004bc282b0c5906fe38b06587ead"
+    },
+    {
+      "path": "data/_seed_sprint30_promos.py",
+      "size": 892,
+      "mtime": "2026-07-15T17:47:01.844838+00:00",
+      "sha256": "415c7aa0649fb3885b7bdd7d064f158271b4c33c1fee42f9dca677a4c1ff5ed3"
+    },
+    {
+      "path": "data/sprint30_promo_sources.json",
+      "size": 2708,
+      "mtime": "2026-07-15T17:47:01.840478+00:00",
+      "sha256": "ccac1b3b7ac57ae8eb43f3b8c9c64ba5df27fa935d4f23a0d71a44727c5066f9"
+    },
+    {
+      "path": "static/css/style.css",
+      "size": 21259,
+      "mtime": "2026-07-15T18:02:09.161911+00:00",
+      "sha256": "33ed2d92b880206d13729a854c2603a7db5d4ccdbe5ee7eee6d7298e32a99bb9"
+    },
+    {
+      "path": "static/css/insights.css",
+      "size": 5243,
+      "mtime": "2026-07-15T17:38:41.565248+00:00",
+      "sha256": "a51356feb019aa039e943f6b32367f79f9e50fa0816b334716a4a5071cf7019c"
+    },
+    {
+      "path": "static/js/app.js",
+      "size": 5831,
+      "mtime": "2026-07-15T18:02:33.098963+00:00",
+      "sha256": "d7e8dba82ffa606321702f6ae29794a900a29689add451d12a1fda68c4487de6"
+    },
+    {
+      "path": "templates/_sidebar.html",
+      "size": 1839,
+      "mtime": "2026-07-15T17:33:31.099990+00:00",
+      "sha256": "fd418e3b94aa14212fd72ac2394900b1083f78a13ec22cc453fa5ede4a1539a3"
+    },
+    {
+      "path": "templates/dashboard.html",
+      "size": 7159,
+      "mtime": "2026-07-15T17:39:44.655960+00:00",
+      "sha256": "1fb16576d1a6e0ec23c9dd5a8e2ca44acfea65da6592c4ad2ab96c2a6443c4ca"
+    },
+    {
+      "path": "templates/alerts.html",
+      "size": 12187,
+      "mtime": "2026-07-15T17:39:18.110220+00:00",
+      "sha256": "b56731dd74280029d8151b36ae265ea4661c7ad6b8186ddc6d885d57c7a841c2"
+    },
+    {
+      "path": "templates/competitors.html",
+      "size": 6666,
+      "mtime": "2026-07-15T17:39:18.111033+00:00",
+      "sha256": "8181b2f6b4562d8fbebbefade47931aee746203b7ecd2dc379acf192eef35095"
+    },
+    {
+      "path": "templates/products.html",
+      "size": 5596,
+      "mtime": "2026-07-15T17:39:18.112170+00:00",
+      "sha256": "b2f398a1fa25aefcb100d8329691795c27b42ca8cf81bcf225a2b65c8f786a67"
+    },
+    {
+      "path": "templates/product_history.html",
+      "size": 7009,
+      "mtime": "2026-07-15T17:39:18.113114+00:00",
+      "sha256": "3861e7d5f089198671e4d994cbccab1d138c3f2800dd50cd40e3be8eb64239d4"
+    },
+    {
+      "path": "templates/regulatory.html",
+      "size": 5869,
+      "mtime": "2026-07-15T17:39:18.115653+00:00",
+      "sha256": "53a5294ee90ebce3aca68472a96dc29d58bdcaa1fef36b62b99db6390936aa89"
+    },
+    {
+      "path": "templates/users.html",
+      "size": 6839,
+      "mtime": "2026-07-15T17:39:18.116419+00:00",
+      "sha256": "d7195aeaba1ade8a6fb1d22a2ddd924ba1ef6d70d976f166349cfaa81ebe6724"
+    },
+    {
+      "path": "templates/reviews.html",
+      "size": 9427,
+      "mtime": "2026-07-15T17:38:57.716522+00:00",
+      "sha256": "277aad3161e2b9b7bda6c7300e31d1fd40eef7351703b00603230ffcfda712ba"
+    },
+    {
+      "path": "templates/opportunities.html",
+      "size": 10013,
+      "mtime": "2026-07-15T18:05:36.737508+00:00",
+      "sha256": "6adf07aba85d2daf8a69828febc7b1d6f7734c4429eea27465bc33e29b14154b"
+    },
+    {
+      "path": "tests/test_review_sentiment.py",
+      "size": 1746,
+      "mtime": "2026-07-15T17:33:31.109257+00:00",
+      "sha256": "79496cc9c62ebef92f692781e5896b8b536e63d3e9864f0aa9b21ee97ccc5975"
+    },
+    {
+      "path": "tests/test_opportunity_windows.py",
+      "size": 3038,
+      "mtime": "2026-07-15T18:06:03.812934+00:00",
+      "sha256": "08bdf22a0c7fbdee70108f7e584e0470f532fc52b9e80eaac107893076171afb"
+    },
+    {
+      "path": "tests/test_schema_sprint30.py",
+      "size": 1849,
+      "mtime": "2026-07-15T17:33:31.119006+00:00",
+      "sha256": "a8f636889bdc9b26aa5d43557f0eba988bf433656fe3b1231ad32f4b00f14734"
+    },
+    {
+      "path": "tests/test_routes_unique.py",
+      "size": 771,
+      "mtime": "2026-07-15T17:33:31.124429+00:00",
+      "sha256": "fce04a078054d2907bae2b94912652e8cc3301324aa9f1e0f038c5b571cbd859"
+    }
+  ]
+}

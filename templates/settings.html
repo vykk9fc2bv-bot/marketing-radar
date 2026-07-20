@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Настройки</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .settings-card { max-width: 720px; margin: 1.2rem auto; padding: 1.4rem; }
+        .settings-card .form-group { margin-bottom: 1rem; }
+        .settings-card label { display:block; font-weight:600; margin-bottom:0.4rem; }
+        .settings-card input[type="password"], .settings-card input[type="text"] {
+            width: 100%; min-height: 44px; padding: 0.7rem 0.9rem;
+            background: var(--bg-input); border: 1px solid var(--border);
+            border-radius: var(--radius); color: var(--text); font-size: 1rem;
+            font-family: var(--font-mono, ui-monospace, SFMono-Regular, monospace);
+        }
+        .settings-card .hint { color: var(--muted); font-size: 0.9rem; margin-top: 0.4rem; line-height: 1.45; }
+        .settings-card .status { margin-top: 0.8rem; min-height: 1.2rem; }
+        .settings-card .status.ok    { color: #4ade80; }
+        .settings-card .status.err   { color: #f87171; }
+        .settings-card .status.info  { color: var(--muted); }
+        .settings-card .actions { display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap; }
+        .settings-card .badge { display:inline-block; padding:0.15rem 0.5rem; border-radius: var(--radius-sm); font-size:0.78rem; }
+        .settings-card .badge.set    { background: rgba(74,222,128,0.18); color:#4ade80; }
+        .settings-card .badge.unset  { background: rgba(248,113,113,0.18); color:#f87171; }
+        .settings-card .key-path { font-family: var(--font-mono, monospace); font-size: 0.85rem; }
+        .settings-card code { font-family: var(--font-mono, monospace); }
+        .settings-card hr { border: none; border-top: 1px solid var(--border); margin: 1.2rem 0; }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1>⚙️ Настройки</h1>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить</button>
+            </div>
+        </header>
+
+        <section class="card settings-card">
+            <h2>🤖 Telegram-бот «Маркетингового радара»</h2>
+            <p class="hint">
+                Токен хранится в <code class="key-path">{{ settings_descriptions.keys()|list|first|default(settings_key) }}</code>
+                на диске. Переменная окружения <code>TELEGRAM_RADAR_BOT_TOKEN</code>
+                имеет приоритет. Токен <strong>никогда</strong> не пишется в БД, не логируется,
+                не возвращается в ответах API — на чтение приходит <code>***redacted***</code>.
+            </p>
+            <p class="hint">
+                Это <strong>отдельный</strong> ключ от Ouroboros <code>telegram-bridge</code>.
+                Не путайте их: <code>telegram-bridge</code> живёт в
+                <code>~/Ouroboros/data/state/skills/telegram-bridge/settings.json</code>,
+                этот бот — в <code>data/settings.json</code> здесь.
+            </p>
+
+            <form id="settings-form" onsubmit="return saveSettings(event)">
+                <div class="form-group">
+                    <label for="telegram_radar_bot_token">
+                        TELEGRAM_RADAR_BOT_TOKEN
+                        <span id="value-badge" class="badge unset">не задан</span>
+                    </label>
+                    <input id="telegram_radar_bot_token"
+                           name="telegram_radar_bot_token"
+                           type="password"
+                           autocomplete="off"
+                           spellcheck="false"
+                           placeholder="вставьте токен (вид: <id>:<secret>, 20+ символов)">
+                    <p class="hint" id="file-hint">Файл: <code class="key-path">data/settings.json</code> · будет создан при первом сохранении.</p>
+                </div>
+                <div class="form-group">
+                    <label for="telegram_live_push_enabled">
+                        <input id="telegram_live_push_enabled"
+                               name="telegram_live_push_enabled"
+                               type="checkbox">
+                        Реальная доставка daily chain
+                    </label>
+                    <p class="hint">
+                        Выключено = честная симуляция без сети. Включено = cron
+                        отправляет новые уведомления через Radar-бота; DB dedup
+                        не допускает повтор той же тройки event/kind/user.
+                    </p>
+                </div>
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">💾 Сохранить</button>
+                    <button type="button" id="clearBtn" class="btn btn-default">🗑 Очистить</button>
+                </div>
+                <div class="status info" id="status">Готов.</div>
+            </form>
+
+            <hr>
+            <p class="hint">
+                <strong>Аудит:</strong> каждое изменение токена пишет строку в
+                <code>audit_log</code> (без значения токена). Посмотреть: боковое меню → «Аудит-лог».
+            </p>
+        </section>
+    </main>
+
+    <script>
+    (function () {
+        const STATUS = document.getElementById('status');
+        const BADGE  = document.getElementById('value-badge');
+        const INPUT  = document.getElementById('telegram_radar_bot_token');
+        const LIVE   = document.getElementById('telegram_live_push_enabled');
+
+        function setStatus(msg, level) {
+            STATUS.textContent = msg || '';
+            STATUS.className = 'status ' + (level || 'info');
+        }
+
+        async function loadSettings() {
+            setStatus('Загрузка...', 'info');
+            try {
+                const res = await fetch('/api/settings', { credentials: 'same-origin' });
+                if (res.status === 401) { window.location.href = '/login'; return; }
+                if (res.status === 403) { setStatus('Требуются права администратора', 'err'); return; }
+                if (!res.ok) { setStatus('Ошибка загрузки: HTTP ' + res.status, 'err'); return; }
+                const data = await res.json();
+                const masked = (data.settings && data.settings.telegram_radar_bot_token) || '';
+                if (masked === '***redacted***') {
+                    BADGE.textContent = 'задан (замаскирован)';
+                    BADGE.className = 'badge set';
+                    INPUT.placeholder = 'введите новый токен, чтобы заменить; пусто = оставить текущий';
+                } else {
+                    BADGE.textContent = 'не задан';
+                    BADGE.className = 'badge unset';
+                    INPUT.placeholder = 'вставьте токен (вид: <id>:<secret>, 20+ символов)';
+                }
+                INPUT.value = ''; // never echo whatever the server said
+                LIVE.checked = Boolean(data.settings && data.settings.telegram_live_push_enabled);
+                setStatus('Готов.', 'info');
+            } catch (e) {
+                setStatus('Сеть: ' + e.message, 'err');
+            }
+        }
+
+        async function saveSettings(ev) {
+            ev.preventDefault();
+            const v = INPUT.value;
+            // If user typed nothing, send the masked sentinel — "keep existing".
+            const payload = {
+                telegram_radar_bot_token: v === '' ? '***redacted***' : v,
+                telegram_live_push_enabled: LIVE.checked,
+            };
+            setStatus('Сохранение...', 'info');
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.status === 401) { window.location.href = '/login'; return false; }
+                if (res.status === 403) { setStatus('Требуются права администратора', 'err'); return false; }
+                if (!res.ok) {
+                    setStatus('Ошибка HTTP ' + res.status + ': ' + (data.error || JSON.stringify(data)), 'err');
+                    return false;
+                }
+                if (data.rejected && data.rejected.length) {
+                    const why = data.rejected.map(r => `${r.key}: ${r.reason}`).join('; ');
+                    setStatus('Отклонено: ' + why, 'err');
+                    return false;
+                }
+                const summary = (data.accepted || []).map(a => `${a.key} → ${a.action}`).join(', ') || 'noop';
+                setStatus('✅ Сохранено: ' + summary, 'ok');
+                await loadSettings();
+            } catch (e) {
+                setStatus('Сеть: ' + e.message, 'err');
+            }
+            return false;
+        }
+
+        async function clearSettings() {
+            if (!confirm('Очистить TELEGRAM_RADAR_BOT_TOKEN в data/settings.json?')) return;
+            setStatus('Очистка...', 'info');
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        telegram_radar_bot_token: '',
+                        telegram_live_push_enabled: false,
+                    }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    setStatus('Ошибка: ' + (data.error || 'HTTP ' + res.status), 'err');
+                    return;
+                }
+                setStatus('🗑 Очищено: ' + ((data.accepted || []).map(a => a.action).join(',')), 'ok');
+                await loadSettings();
+            } catch (e) {
+                setStatus('Сеть: ' + e.message, 'err');
+            }
+        }
+
+        document.getElementById('refreshBtn').addEventListener('click', loadSettings);
+        document.getElementById('clearBtn').addEventListener('click', clearSettings);
+        document.getElementById('settings-form').addEventListener('submit', saveSettings);
+
+        loadSettings();
+    })();
+    </script>
+</body>
+</html>

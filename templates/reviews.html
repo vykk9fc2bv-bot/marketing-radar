@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Отзывы конкурентов</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/insights.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <div>
+                <h1>💬 Отзывы и sentiment</h1>
+                <p class="page-subtitle">Публичные отзывы Сравни · источник и метод оценки видны у каждой записи</p>
+            </div>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить ленту</button>
+                {% if user.role == 'admin' %}
+                <button id="syncBtn" class="btn btn-primary btn-auto">↻ Забрать свежие отзывы</button>
+                {% endif %}
+            </div>
+        </header>
+
+        <section class="stats-grid" id="reviewStats"></section>
+
+        <section class="card">
+            <div class="filters-bar" id="bankFilters">
+                <button class="filter-chip active" data-bank="">Все банки</button>
+                <button class="filter-chip" data-bank="СберБанк">СберБанк</button>
+                <button class="filter-chip" data-bank="Альфа-Банк">Альфа-Банк</button>
+                <button class="filter-chip" data-bank="ВТБ">ВТБ</button>
+                <button class="filter-chip" data-bank="Т-Банк">Т-Банк</button>
+            </div>
+            <div class="filters-bar" id="sentimentFilters">
+                <button class="filter-chip active" data-sentiment="">Все тональности</button>
+                <button class="filter-chip sentiment-positive" data-sentiment="positive">Позитив</button>
+                <button class="filter-chip sentiment-neutral" data-sentiment="neutral">Нейтрально</button>
+                <button class="filter-chip sentiment-negative" data-sentiment="negative">Негатив</button>
+            </div>
+            <label class="select-field">
+                <span>Продукт / тема</span>
+                <select id="tagFilter"><option value="">Все темы</option></select>
+            </label>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <h3 id="reviewCount">Загрузка…</h3>
+                <span id="latestSync" class="muted-text"></span>
+            </div>
+            <div id="reviewsFeed" class="review-feed"></div>
+            <div id="reviewsPagination" class="pagination"></div>
+        </section>
+
+        <section class="card method-note">
+            <h3>Как считается sentiment</h3>
+            <p>Оценка 1–5 — основной явный сигнал (78% веса), русские позитивные и негативные маркеры уточняют результат (22%). Это детерминированная аналитика, а не мнение LLM. Отзывы принадлежат их авторам; в интерфейсе хранится только публичное имя без фамилии.</p>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        const state = { bank: '', sentiment: '', tag: '', page: 1, pageSize: 20, total: 0 };
+        const labels = { positive: 'Позитив', neutral: 'Нейтрально', negative: 'Негатив' };
+
+        function renderStats(summary) {
+            const avg = summary.avg_rating == null ? '—' : summary.avg_rating.toFixed(2);
+            document.getElementById('reviewStats').innerHTML = `
+                <div class="stat-card"><div class="stat-value">${avg}</div><div class="stat-label">Средняя оценка</div></div>
+                <div class="stat-card"><div class="stat-value sentiment-positive-text">${summary.positive || 0}</div><div class="stat-label">Позитивных</div></div>
+                <div class="stat-card"><div class="stat-value">${summary.neutral || 0}</div><div class="stat-label">Нейтральных</div></div>
+                <div class="stat-card"><div class="stat-value sentiment-negative-text">${summary.negative || 0}</div><div class="stat-label">Негативных</div></div>`;
+        }
+
+        function renderReview(review) {
+            const rating = review.rating == null ? 'без оценки' : `${Number(review.rating).toFixed(1)} / 5`;
+            const solved = review.problem_solved ? '<span class="status-pill success">Проблема решена</span>' : '';
+            return `<article class="review-card sentiment-border-${review.sentiment_label}">
+                <div class="review-card-header">
+                    <div>
+                        <span class="sentiment-pill ${review.sentiment_label}">${labels[review.sentiment_label]}</span>
+                        <strong>${escapeHtml(review.bank_name)}</strong>
+                    </div>
+                    <span class="rating-pill">★ ${escapeHtml(rating)}</span>
+                </div>
+                <h3>${escapeHtml(review.title || 'Отзыв без заголовка')}</h3>
+                <p class="review-text">${escapeHtml(review.review_text)}</p>
+                <div class="review-meta">
+                    <span>${escapeHtml(review.author_name || 'Автор скрыт')}</span>
+                    <span>${escapeHtml(review.location || '')}</span>
+                    <span>${escapeHtml(formatDateTime(review.published_at))}</span>
+                    ${review.product_tag ? `<span class="topic-pill">${escapeHtml(review.product_tag)}</span>` : ''}
+                    ${solved}
+                </div>
+                <div class="review-source">
+                    <span>score ${Number(review.sentiment_score).toFixed(2)} · confidence ${Math.round(Number(review.sentiment_confidence) * 100)}%</span>
+                    <a href="${escapeHtml(review.source_url)}" target="_blank" rel="noopener">Источник: ${escapeHtml(review.source)} ↗</a>
+                </div>
+            </article>`;
+        }
+
+        async function loadReviews() {
+            const params = new URLSearchParams({ limit: state.pageSize, offset: (state.page - 1) * state.pageSize });
+            if (state.bank) params.set('bank', state.bank);
+            if (state.sentiment) params.set('sentiment', state.sentiment);
+            if (state.tag) params.set('product_tag', state.tag);
+            const feed = document.getElementById('reviewsFeed');
+            feed.innerHTML = '<div class="empty-state">Загрузка…</div>';
+            try {
+                const data = await api('/api/reviews?' + params.toString());
+                state.total = data.total;
+                renderStats(data.summary);
+                document.getElementById('reviewCount').textContent = `Отзывы: ${data.total}`;
+                document.getElementById('latestSync').textContent = data.latest_sync ? `Синхронизация: ${formatDateTime(data.latest_sync)}` : 'Синхронизация ещё не выполнялась';
+                const select = document.getElementById('tagFilter');
+                if (select.options.length <= 1) {
+                    data.tags.forEach(tag => select.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(tag)}">${escapeHtml(tag)}</option>`));
+                }
+                feed.innerHTML = data.items.length ? data.items.map(renderReview).join('') : '<div class="empty-state">Отзывов по фильтрам нет.<div class="hint">Администратор может запустить безопасную синхронизацию со Сравни.</div></div>';
+                renderPagination('reviewsPagination', state, loadReviews);
+            } catch (error) {
+                feed.innerHTML = `<div class="empty-state error-text">⚠️ ${escapeHtml(error.message)}</div>`;
+            }
+        }
+
+        bindChipFilter('#bankFilters [data-bank]', value => { state.bank = value; state.page = 1; loadReviews(); });
+        bindChipFilter('#sentimentFilters [data-sentiment]', value => { state.sentiment = value; state.page = 1; loadReviews(); });
+        document.getElementById('tagFilter').addEventListener('change', event => { state.tag = event.target.value; state.page = 1; loadReviews(); });
+        document.getElementById('refreshBtn').addEventListener('click', loadReviews);
+        const syncButton = document.getElementById('syncBtn');
+        if (syncButton) syncButton.addEventListener('click', async () => {
+            syncButton.disabled = true;
+            try {
+                const result = await apiPost('/api/reviews/refresh', { page_size: 25 });
+                showToast(`Синхронизировано: ${result.total}; новых: ${result.inserted}`, result.status === 'ok' ? 'success' : 'info');
+                state.page = 1;
+                await loadReviews();
+            } catch (error) { showToast(error.message, 'error'); }
+            finally { syncButton.disabled = false; }
+        });
+        loadReviews();
+    </script>
+</body>
+</html>

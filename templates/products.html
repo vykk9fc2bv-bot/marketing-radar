@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Продукты</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1>📦 Продукты конкурентов</h1>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить</button>
+            </div>
+        </header>
+
+        <div class="filters-bar">
+            <label for="bankSelect" style="color:var(--text-muted); font-size:0.85rem; margin-right:0.5rem; align-self:center;">Банк:</label>
+            <select id="bankSelect" class="filter-select">
+                <option value="">— Все банки —</option>
+                <option value="Альфа-Банк">Альфа-Банк</option>
+                <option value="ВТБ">ВТБ</option>
+                <option value="Газпромбанк">Газпромбанк</option>
+                <option value="Енисейский объединённый банк">Енисейский объединённый банк</option>
+                <option value="Озон Банк">Озон Банк</option>
+                <option value="Райффайзен Банк">Райффайзен Банк</option>
+                <option value="Росбанк">Росбанк</option>
+                <option value="СберБанк">СберБанк</option>
+                <option value="Совкомбанк">Совкомбанк</option>
+                <option value="Т-Банк">Т-Банк</option>
+                <option value="WB Банк">WB Банк</option>
+            </select>
+        </div>
+
+        <div class="filters-bar">
+            <button class="filter-chip active" data-segment="">Все сегменты</button>
+            <button class="filter-chip" data-segment="retail">Розница</button>
+            <button class="filter-chip" data-segment="smb">SMB</button>
+        </div>
+
+        <section class="card">
+            <h3 id="resultCount">…</h3>
+            <table class="data-card">
+                <thead>
+                    <tr>
+                        <th>Банк</th>
+                        <th>Категория</th>
+                        <th>Продукт</th>
+                        <th>Ставка</th>
+                        <th>Сегмент</th>
+                        <th>Источник</th>
+                        <th>История</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTbody">
+                    <tr><td colspan="7">Загрузка…</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        let activeBank = '';
+        let activeSegment = '';
+
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '—';
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        async function loadProducts() {
+            const tbody = document.getElementById('productsTbody');
+            const count = document.getElementById('resultCount');
+            tbody.innerHTML = `<tr><td colspan="7">Загрузка…</td></tr>`;
+            try {
+                let url = '/api/products?';
+                if (activeBank)    url += `bank=${encodeURIComponent(activeBank)}&`;
+                if (activeSegment) url += `segment=${encodeURIComponent(activeSegment)}&`;
+                url += '_=' + Date.now();
+                const products = await api(url);
+                count.textContent = `Найдено: ${products.length}`;
+                if (products.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.5rem;">Нет продуктов по выбранным фильтрам.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = products.map(p => `
+                    <tr>
+                        <td data-label="Банк">${escapeHtml(p.bank_name)}</td>
+                        <td data-label="Категория">${escapeHtml(p.category_ru || p.category)}</td>
+                        <td data-label="Продукт">${escapeHtml(p.product_name)}</td>
+                        <td data-label="Ставка">${p.rate != null ? formatRate(p.rate) : '—'}</td>
+                        <td data-label="Сегмент">${escapeHtml(p.segment)}</td>
+                        <td data-label="Источник">
+                            ${escapeHtml(p.data_source?.source_label || p.source || '—')}
+                            ${renderSourceConfidenceBadge(p.data_source)}
+                        </td>
+                        <td data-label="История">
+                            <a href="/products/${p.id}/history" class="btn btn-link" style="min-height:36px; padding:0.4rem 0.7rem; font-size:0.85rem;">📈</a>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.5rem; color:var(--danger);">⚠️ ${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        // Filter chip wiring (bank moved to <select>; segment stays chips)
+        document.getElementById('bankSelect').addEventListener('change', (e) => {
+            activeBank = e.target.value;
+            loadProducts();
+        });
+        document.querySelectorAll('.filter-chip[data-segment]').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('.filter-chip[data-segment]').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                activeSegment = b.dataset.segment;
+                loadProducts();
+            });
+        });
+        document.getElementById('refreshBtn').addEventListener('click', loadProducts);
+        loadProducts();
+    </script>
+</body>
+</html>

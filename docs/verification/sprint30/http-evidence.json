@@ -1,0 +1,79 @@
+{
+  "health": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8800/api/health",
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"status\":\"ok\",\"app\":\"Маркетинговый радар\",\"version\":\"3.0.0\"}"
+  },
+  "unauth_review_refresh": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8800/api/reviews/refresh",
+    "status": 401,
+    "content_type": "application/json",
+    "body": "{\"detail\":\"Требуется авторизация\"}"
+  },
+  "admin_login": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8800/login",
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"redirect\":\"/\"}"
+  },
+  "reviews_negative_sample": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8800/api/reviews?bank=%D0%A1%D0%B1%D0%B5%D1%80%D0%91%D0%B0%D0%BD%D0%BA&sentiment=negative&limit=1&offset=0",
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"total\":9,\"limit\":1,\"offset\":0,\"items\":[{\"id\":1,\"source\":\"sravni.ru\",\"external_id\":\"1159064\",\"bank_name\":\"СберБанк\",\"product_tag\":\"serviceLevel\",\"title\":\"Сбербанк помогает коллекторам прятать деньги? Вопиющий абсурд в отделении Ставрополя!\",\"review_text\":\"То, что творят сотрудники доп. Офиса Сбербанка в Ставрополе (отделение № 5230/0390 на ул. Ленина) — это либо тотальная профнепригодность, либо сознательное подыгрывание должнику. Оригинал моего исполнительного листа сейчас находится у банка в заложниках, и я намерен жестко контролировать каждый их шаг, пока не увижу свои деньги.\\nВ июле я передал в это отделение официальный исполнительный лист к коллекторскому агентству (ООО ПКО). Общая сумма взыскания — около 44 тысяч рублей. Львиная доля (более 40 тысяч) — это основной долг по повороту исполнения, а остальное — копейки за судебные издержки. Документы банк официально принял, штамп поставил.\\nИ знаете, что они сделали дальше? Сотрудники умудрились в упор не заметить в судебном документе главную сумму! Они пустили в работу только издержки (3 000 руб. И 475 руб.), А более 40 тысяч рублей основного долга просто выкинули из системы. На счета коллекторов Сбербанк выставляет инкассо только на эти копейки, фактически позволяя должнику нагло увести остальные деньги. Это прямое и грубейшее нарушение ст. 70 ФЗ № 229 «Об исполнительном производстве».\\nДеньги со счетов еще не списаны, документ у вас на руках, так что у банка есть последняя возможность оперативно исправить этот бред.\\nВсе мои личные данные и документ о принятии моего заявления уже находятся в скрытом поле к этому отзыву. Жду от службы поддержки Сбербанка не шаблонных отписок в комментариях, а немедленного отчета о том, что техническая ошибка исправлена, а инкассовое распоряжение выставлено на всю сумму, включая основной долг. Если банк затянет время и даст коллекторам спрятать средства, жалоба со штампом о приеме документов мгновенно полетит в Центробанк РФ для применения к ПАО Сбербанк самых жестких мер.\",\"rating\":1.0,\"author_name\":\"Алексей\",\"published_at\":\"2026-07-13T07:51:32.352825Z\",\"sentiment_score\":-0.824,\"sentiment_label\":\"negative\",\"sentiment_confidence\":0.9683,\"problem_solved\":0,\"location\":\"Ставрополь\",\"source_url\":\"https://www.sravni.ru/bank/sberbank-rossii/otzyvy/\",\"fetched_at\":\"2026-07-15T17:50:57.553236+00:00\"}],\"summary\":{\"positive\":0,\"neutral\":0,\"negative\":9,\"avg_rating\":1.11,\"avg_sentiment\":-0.811},\"by_bank\":[{\"bank_name\":\"Альфа-Банк\",\"count\":10,\"avg_rating\":4.6,\"avg_sentiment\":0.75265},{\"bank_name\":\"ВТБ\",\"count\":10,\"avg_rating\":1.4,\"avg_sentiment\":-0.7134699999999999},{\"bank_name\":\"СберБанк\",\"count\":10,\"avg_rating\":1.5,\"avg_sentiment\":-0.63706},{\"bank_name\":\"Т-Банк\",\"count\":10,\"avg_rating\":4.6,\"avg_sentiment\":0.7028399999999999}],\"tags\":[\"businessRko\",\"creditCards\",\"creditRefinancing\",\"credits\",\"debitCards\",\"mortgage\",\"mortgageRefinancing\",\"remoteService\",\"serviceLevel\"],\"latest_sync\":\"2026-07-15T17:50:57.553236+00:00\"}"
+  },
+  "reviews_positive_filter": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8800/api/reviews?bank=%D0%90%D0%BB%D1%8C%D1%84%D0%B0-%D0%91%D0%B0%D0%BD%D0%BA&sentiment=positive&limit=1&offset=0",
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"total\":9,\"limit\":1,\"offset\":0,\"items\":[{\"id\":11,\"source\":\"sravni.ru\",\"external_id\":\"1159406\",\"bank_name\":\"Альфа-Банк\",\"product_tag\":\"remoteService\",\"title\":\"Ответственная поддержка\",\"review_text\":\"Дело в том, что я планировал порекомендовать дебетовую карту знакомым, но не был толком ознакомлен с условиями, и зная свою невнимательность вместо того чтобы таращить жокумент взглядом я позвал оператора, и в ближайшее время меня проконсультировали, я читал, что там да как, попутно задавая вопросы насчет получения бонуса. В общем, я остался доволен, и решил выразить это здесь, Наталья очень грамотно выполнила свою работу🥳.\",\"rating\":5.0,\"author_name\":\"Мансур\",\"published_at\":\"2026-07-13T19:59:13.025392Z\",\"sentiment_score\":1.0,\"sentiment_label\":\"positive\",\"sentiment_confidence\":0.92,\"problem_solved\":0,\"location\":\"Назрань\",\"source_url\":\"https://www.sravni.ru/bank/alfa-bank/otzyvy/\",\"fetched_at\":\"2026-07-15T17:50:57.553236+00:00\"}],\"summary\":{\"positive\":9,\"neutral\":0,\"negative\":0,\"avg_rating\":5.0,\"avg_sentiment\":0.928},\"by_bank\":[{\"bank_name\":\"Альфа-Банк\",\"count\":10,\"avg_rating\":4.6,\"avg_sentiment\":0.75265},{\"bank_name\":\"ВТБ\",\"count\":10,\"avg_rating\":1.4,\"avg_sentiment\":-0.7134699999999999},{\"bank_name\":\"СберБанк\",\"count\":10,\"avg_rating\":1.5,\"avg_sentiment\":-0.63706},{\"bank_name\":\"Т-Банк\",\"count\":10,\"avg_rating\":4.6,\"avg_sentiment\":0.7028399999999999}],\"tags\":[\"businessRko\",\"creditCards\",\"creditRefinancing\",\"credits\",\"debitCards\",\"mortgage\",\"mortgageRefinancing\",\"remoteService\",\"serviceLevel\"],\"latest_sync\":\"2026-07-15T17:50:57.553236+00:00\"}"
+  },
+  "opportunities_as_of": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8800/api/opportunities?as_of=2026-07-15",
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"as_of\":\"2026-07-15\",\"total\":5,\"actionable_total\":2,\"summary\":{\"monitoring\":3,\"t30\":1,\"t14\":0,\"t7\":0,\"ending_today\":1,\"win_back\":0,\"closed\":0,\"unknown\":0},\"items\":[{\"id\":5,\"competitor_bank\":\"Альфа-Банк\",\"product_type\":\"cashback\",\"product_name\":\"Кэшбэк до 30% в Calzedonia\",\"description\":\"Кэшбэк до 30% на покупки в Calzedonia; точный период указан в правилах акции.\",\"start_date\":\"2026-06-15\",\"end_date\":\"2026-07-15\",\"detected_at\":\"2026-07-15 17:47:26\",\"source_url\":\"https://alfabank.servicecdn.ru/site-upload/ef/3a/1007/calzedonia_0625.pdf\",\"source_product_id\":null,\"status\":\"active\",\"updated_at\":\"2026-07-15 18:13:30\",\"stage\":\"ending_today\",\"stage_label\":\"Завершается сегодня\",\"recommended_action\":\"Перевести готовую кампанию в активный режим\",\"base_priority\":95,\"actionable\":true,\"days_left\":0,\"window_start\":\"2026-07-15\",\"window_end\":\"2026-08-14\",\"sentiment\":{\"review_count\":10,\"avg_sentiment\":0.753,\"avg_rating\":4.6},\"priority_score\":84},{\"id\":4,\"competitor_bank\":\"Альфа-Банк\",\"product_type\":\"business_deposits\",\"product_name\":\"Накопительный счёт для бизнеса\",\"description\":\"Акция «Повышенная ставка» для клиентов сегмента малого и микробизнеса.\",\"start_date\":\"2026-06-22\",\"end_date\":\"2026-08-09\",\"detected_at\":\"2026-07-15 17:47:26\",\"source_url\":\"https://alfabank.servicecdn.ru/site-upload/72/f8/2352/akciya-povyshennaya-stavka.pdf\",\"source_product_id\":null,\"status\":\"active\",\"updated_at\":\"2026-07-15 18:13:30\",\"stage\":\"t30\",\"stage_label\":\"T-30\",\"recommended_action\":\"Собрать сегмент и подготовить контрпредложение\",\"base_priority\":45,\"actionable\":true,\"days_left\":25,\"window_start\":\"2026-08-09\",\"window_end\":\"2026-09-08\",\"sentiment\":{\"review_count\":10,\"avg_sentiment\":0.753,\"avg_rating\":4.6},\"priority_score\":34},{\"id\":6,\"competitor_bank\":\"ВТБ\",\"product_type\":\"acquiring\",\"product_name\":\"Торговый эквайринг за 0\",\"description\":\"Подключение и аренда терминала бесплатно, комиссия 0% в пределах условий акции.\",\"start_date\":\"2026-05-18\",\"end_date\":\"2026-08-31\",\"detected_at\":\"2026-07-15 17:47:26\",\"source_url\":\"https://www.vtb.ru/malyj-biznes/acquiring/torgovyy-acquiring/\",\"source_product_id\":null,\"status\":\"active\",\"updated_at\":\"2026-07-15 18:13:30\",\"stage\":\"monitoring\",\"stage_label\":\"Наблюдение\",\"recommended_action\":\"Следить за условиями и готовить гипотезу\",\"base_priority\":25,\"actionable\":false,\"days_left\":47,\"window_start\":\"2026-08-31\",\"window_end\":\"2026-09-30\",\"sentiment\":{\"review_count\":10,\"avg_sentiment\":-0.713,\"avg_rating\":1.4},\"priority_score\":35},{\"id\":3,\"competitor_bank\":\"СберБанк\",\"product_type\":\"cloud_storage\",\"product_name\":\"СберДиск +1 ТБ\",\"description\":\"Промокод LETOSDISKOM26: скидка 100% на подписку +1 ТБ на 4 календарных месяца.\",\"start_date\":\"2026-06-01\",\"end_date\":\"2026-09-30\",\"detected_at\":\"2026-07-15 17:47:26\",\"source_url\":\"https://sberdisk.ru/sberdisk/web/topics/stock_letosdiskom26.html\",\"source_product_id\":null,\"status\":\"active\",\"updated_at\":\"2026-07-15 18:13:30\",\"stage\":\"monitoring\",\"stage_label\":\"Наблюдение\",\"recommended_action\":\"Следить за условиями и готовить гипотезу\",\"base_priority\":25,\"actionable\":false,\"days_left\":77,\"window_start\":\"2026-09-30\",\"window_end\":\"2026-10-30\",\"sentiment\":{\"review_count\":10,\"avg_sentiment\":-0.637,\"avg_rating\":1.5},\"priority_score\":34},{\"id\":7,\"competitor_bank\":\"Т-Банк\",\"product_type\":\"acquiring\",\"product_name\":\"Возврат 50% НДС за эквайринг\",\"description\":\"Компенсация 50% НДС с комиссии торгового и интернет-эквайринга Т-Бизнеса за второе полугодие 2026 года.\",\"start_date\":\"2026-07-01\",\"end_date\":\"2026-12-31\",\"detected_at\":\"2026-07-15 17:47:26\",\"source_url\":\"https://www.tbank.ru/business/payments/acquiring/vat/\",\"source_product_id\":null,\"status\":\"active\",\"updated_at\":\"2026-07-15 18:13:30\",\"stage\":\"monitoring\",\"stage_label\":\"Наблюдение\",\"recommended_action\":\"Следить за условиями и готовить гипотезу\",\"base_priority\":25,\"actionable\":false,\"days_left\":169,\"window_start\":\"2026-12-31\",\"window_end\":\"2027-01-30\",\"sentiment\":{\"review_count\":10,\"avg_sentiment\":0.703,\"avg_rating\":4.6},\"priority_score\":15}]}"
+  },
+  "opportunities_actionable": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8800/api/opportunities?actionable=true",
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"as_of\":\"2026-07-16\",\"total\":2,\"actionable_total\":2,\"summary\":{\"monitoring\":0,\"t30\":1,\"t14\":0,\"t7\":0,\"ending_today\":0,\"win_back\":1,\"closed\":0,\"unknown\":0},\"items\":[{\"id\":5,\"competitor_bank\":\"Альфа-Банк\",\"product_type\":\"cashback\",\"product_name\":\"Кэшбэк до 30% в Calzedonia\",\"description\":\"Кэшбэк до 30% на покупки в Calzedonia; точный период указан в правилах акции.\",\"start_date\":\"2026-06-15\",\"end_date\":\"2026-07-15\",\"detected_at\":\"2026-07-15 17:47:26\",\"source_url\":\"https://alfabank.servicecdn.ru/site-upload/ef/3a/1007/calzedonia_0625.pdf\",\"source_product_id\":null,\"status\":\"active\",\"updated_at\":\"2026-07-15 18:13:30\",\"stage\":\"win_back\",\"stage_label\":\"Win-back окно\",\"recommended_action\":\"Предложить клиентам более выгодную альтернативу\",\"base_priority\":88,\"actionable\":true,\"days_left\":-1,\"window_start\":\"2026-07-15\",\"window_end\":\"2026-08-14\",\"sentiment\":{\"review_count\":10,\"avg_sentiment\":0.753,\"avg_rating\":4.6},\"priority_score\":77},{\"id\":4,\"competitor_bank\":\"Альфа-Банк\",\"product_type\":\"business_deposits\",\"product_name\":\"Накопительный счёт для бизнеса\",\"description\":\"Акция «Повышенная ставка» для клиентов сегмента малого и микробизнеса.\",\"start_date\":\"2026-06-22\",\"end_date\":\"2026-08-09\",\"detected_at\":\"2026-07-15 17:47:26\",\"source_url\":\"https://alfabank.servicecdn.ru/site-upload/72/f8/2352/akciya-povyshennaya-stavka.pdf\",\"source_product_id\":null,\"status\":\"active\",\"updated_at\":\"2026-07-15 18:13:30\",\"stage\":\"t30\",\"stage_label\":\"T-30\",\"recommended_action\":\"Собрать сегмент и подготовить контрпредложение\",\"base_priority\":45,\"actionable\":true,\"days_left\":24,\"window_start\":\"2026-08-09\",\"window_end\":\"2026-09-08\",\"sentiment\":{\"review_count\":10,\"avg_sentiment\":0.753,\"avg_rating\":4.6},\"priority_score\":34}]}"
+  },
+  "dashboard_stats": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8800/api/dashboard/stats",
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"total_products\":199,\"by_bank\":[{\"bank_name\":\"ВТБ\",\"cnt\":51},{\"bank_name\":\"Альфа-Банк\",\"cnt\":50},{\"bank_name\":\"СберБанк\",\"cnt\":49},{\"bank_name\":\"Т-Банк\",\"cnt\":49}],\"macro\":{\"cbr_key_rate\":null,\"cbr_cny\":{\"value\":11.5136,\"observed_at\":\"16.07.2026\"},\"cbr_eur\":{\"value\":88.9097,\"observed_at\":\"16.07.2026\"},\"cbr_gbp\":{\"value\":104.5011,\"observed_at\":\"16.07.2026\"},\"cbr_usd\":{\"value\":77.9568,\"observed_at\":\"16.07.2026\"}},\"unread_alerts\":6,\"weekly_changes\":6,\"active_promos\":4,\"negative_reviews_30d\":20,\"actionable_windows\":2}"
+  },
+  "invalid_as_of": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8800/api/opportunities?as_of=not-a-date",
+    "status": 400,
+    "content_type": "application/json",
+    "body": "{\"error\":\"time data 'not-a-date' does not match format '%Y-%m-%d'\"}"
+  },
+  "sales_login": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8800/login",
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"redirect\":\"/\"}"
+  },
+  "sales_sync_forbidden": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8800/api/opportunities/sync",
+    "status": 403,
+    "content_type": "application/json",
+    "body": "{\"detail\":\"Требуются права администратора\"}"
+  }
+}

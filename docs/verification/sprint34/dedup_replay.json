@@ -1,0 +1,57 @@
+{
+  "date": "2026-07-16",
+  "status": "ok",
+  "steps": {
+    "daily": "ok",
+    "events": "ok",
+    "rss": "ok",
+    "lifecycle": "ok",
+    "win_back": "ok",
+    "notif": "ok",
+    "field_reports": "ok"
+  },
+  "notif": {
+    "status": "ok",
+    "date": "2026-07-16",
+    "app_version": "4.4.0",
+    "delivery_mode": "live",
+    "allowed_kinds": [
+      "rate_hike"
+    ],
+    "items_by_kind": {
+      "rate_hike": 1
+    },
+    "total_items": 1,
+    "total_sent": 0,
+    "total_simulated": 0,
+    "total_skipped": 1,
+    "total_failed": 0,
+    "total_send_unknown": 0,
+    "dispatch": {
+      "rate_hike": {
+        "kind": "rate_hike",
+        "delivery_mode": "live",
+        "items": 1,
+        "sent": [],
+        "simulated": [],
+        "skipped": [
+          216719090
+        ],
+        "failed": [],
+        "send_unknown": [],
+        "by_event": [
+          {
+            "event_id": 17,
+            "sent": [],
+            "simulated": [],
+            "skipped": [
+              216719090
+            ],
+            "failed": [],
+            "send_unknown": []
+          }
+        ]
+      }
+    }
+  }
+}

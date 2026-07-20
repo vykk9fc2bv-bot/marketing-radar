@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Конкуренты</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1>🏦 Банки-конкуренты</h1>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить</button>
+            </div>
+        </header>
+
+        {% if user.role == 'admin' %}
+        <section class="card">
+            <h3>📤 Загрузить CSV (admin)</h3>
+            <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:0.5rem;">
+                Колонки: <code>name</code>, <code>domain</code>, <code>segment</code> (retail/smb/both, опц.), <code>active</code> (1/0, опц.).
+                Encoding: UTF-8 или CP1251.
+            </p>
+            <form id="csvForm" style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+                <input type="file" id="csvFile" accept=".csv,text/csv" required style="flex:1; min-width:200px;">
+                <button type="submit" class="btn btn-primary" style="width:auto;">⤴ Загрузить</button>
+                <a href="/competitors_sample.csv" class="btn btn-default" download style="width:auto;">📄 Шаблон</a>
+            </form>
+            <div id="uploadResult" style="margin-top:0.5rem;"></div>
+        </section>
+        {% endif %}
+
+        <section class="card">
+            <h3 id="resultTitle">Загрузка…</h3>
+            <table class="data-card">
+                <thead>
+                    <tr>
+                        <th>Банк</th>
+                        <th>Домен</th>
+                        <th>Сегмент</th>
+                        <th>Активен</th>
+                        <th>Последнее обновление</th>
+                    </tr>
+                </thead>
+                <tbody id="competitorsTbody">
+                    <tr><td colspan="5">Загрузка…</td></tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '—';
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function fmtDate(s) {
+            if (!s) return '—';
+            // SQLite "YYYY-MM-DD HH:MM:SS" → "YYYY-MM-DD HH:MM" (UTC-display).
+            const m = String(s).match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/);
+            return m ? `${m[1]} ${m[2]}` : String(s);
+        }
+
+        async function loadCompetitors() {
+            const tbody = document.getElementById('competitorsTbody');
+            const title = document.getElementById('resultTitle');
+            tbody.innerHTML = `<tr><td colspan="5">Загрузка…</td></tr>`;
+            try {
+                const rows = await api('/api/competitors');
+                title.textContent = `Конкурентов: ${rows.length}`;
+                if (!rows.length) {
+                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem;">Нет конкурентов.</td></tr>`;
+                    return;
+                }
+                tbody.innerHTML = rows.map(c => `
+                    <tr>
+                        <td data-label="Банк"><strong>${escapeHtml(c.name)}</strong></td>
+                        <td data-label="Домен"><a href="https://${escapeHtml(c.domain)}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;">${escapeHtml(c.domain)}</a></td>
+                        <td data-label="Сегмент">${escapeHtml(c.segment || '')}</td>
+                        <td data-label="Активен">${c.active ? '✅' : '⏸'}</td>
+                        <td data-label="Последнее обновление">${escapeHtml(fmtDate(c.updated_at))}</td>
+                    </tr>
+                `).join('');
+                // Update alert badge too
+                try {
+                    const alerts = await api('/api/alerts?limit=1');
+                    if (alerts.total > 0) {
+                        const badge = document.getElementById('alertCount');
+                        badge.textContent = alerts.total;
+                        badge.style.display = 'inline-block';
+                    }
+                } catch {}
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1.5rem; color:var(--danger);">⚠️ ${escapeHtml(err.message)}</td></tr>`;
+            }
+        }
+
+        const csvForm = document.getElementById('csvForm');
+        if (csvForm) {
+            csvForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const f = document.getElementById('csvFile').files[0];
+                if (!f) return;
+                const out = document.getElementById('uploadResult');
+                out.innerHTML = `<span style="color:var(--text-muted);">⏳ Загрузка…</span>`;
+                try {
+                    const fd = new FormData();
+                    fd.append('file', f);
+                    const resp = await fetch('/api/competitors/upload', {
+                        method: 'POST',
+                        body: fd,
+                        credentials: 'include',
+                    });
+                    const data = await resp.json();
+                    if (!resp.ok) throw new Error(data.detail || data.error || 'HTTP ' + resp.status);
+                    out.innerHTML = `
+                        <div style="background:rgba(16,185,129,0.1); border:1px solid var(--success); color:var(--success); padding:0.75rem; border-radius:var(--radius); margin-top:0.5rem;">
+                            ✓ Обработано: <strong>${data.total_rows}</strong> строк
+                            · Добавлено: <strong>${data.inserted}</strong>
+                            · Обновлено: <strong>${data.updated}</strong>
+                            ${data.skipped ? `· Ошибок: <strong>${data.skipped}</strong>` : ''}
+                        </div>
+                        ${data.errors && data.errors.length ? `<pre style="color:var(--warning);font-size:0.75rem;margin-top:0.4rem;white-space:pre-wrap;">${escapeHtml(JSON.stringify(data.errors, null, 2))}</pre>` : ''}
+                    `;
+                    loadCompetitors();
+                } catch (err) {
+                    out.innerHTML = `<div style="color:var(--danger);">⚠️ ${escapeHtml(err.message)}</div>`;
+                }
+            });
+        }
+
+        document.getElementById('refreshBtn').addEventListener('click', loadCompetitors);
+        loadCompetitors();
+    </script>
+</body>
+</html>

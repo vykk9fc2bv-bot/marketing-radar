@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Аудит-лог</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <div>
+                <h1>📜 Аудит-лог</h1>
+                <p class="page-subtitle">Все действия администраторов и системные события, попавшие в <code>audit_log</code>. Только для admin. Курсорная пагинация, фильтры по action / entity_type / user.</p>
+            </div>
+        </header>
+
+        <section class="card">
+            <form id="auditFilters" class="form-grid">
+                <label><span>Action содержит</span>
+                    <select id="filterAction">
+                        <option value="">Любые</option>
+                    </select>
+                </label>
+                <label><span>Entity type</span>
+                    <select id="filterEntityType">
+                        <option value="">Любые</option>
+                    </select>
+                </label>
+                <label><span>Пользователь</span>
+                    <select id="filterUserId">
+                        <option value="">Все</option>
+                    </select>
+                </label>
+                <label><span>На странице</span>
+                    <select id="filterPageSize">
+                        <option value="25">25</option>
+                        <option value="50">50</option>
+                        <option value="100" selected>100</option>
+                        <option value="200">200</option>
+                    </select>
+                </label>
+                <div class="form-span-2" style="display:flex; gap:12px; align-items:center;">
+                    <button type="button" id="applyFilters" class="btn btn-primary btn-auto">Применить</button>
+                    <button type="button" id="resetFilters" class="btn btn-default btn-auto">Сбросить</button>
+                    <span id="auditStatus" class="muted-text"></span>
+                </div>
+            </form>
+        </section>
+
+        <section class="card">
+            <div class="audit-table-wrapper">
+                <table class="data-table audit-table">
+                    <thead>
+                        <tr>
+                            <th style="width:64px;">ID</th>
+                            <th style="width:160px;">Время</th>
+                            <th style="width:120px;">User</th>
+                            <th style="width:160px;">Action</th>
+                            <th style="width:140px;">Entity</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="auditRows">
+                        <tr><td colspan="6" class="muted-text">Загрузка…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="auditPagination" class="pagination-row"></div>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        const state = { page: 1, pageSize: 100, action: '', entity_type: '', user_id: 0 };
+        const PAGE_SIZE_CAP = 500;
+
+        function prettyDetails(details) {
+            if (!details) return '<span class="muted-text">—</span>';
+            try {
+                const obj = JSON.parse(details);
+                const str = JSON.stringify(obj, null, 2);
+                return `<pre class="audit-details-pre">${escapeHtml(str)}</pre>`;
+            } catch (e) {
+                return `<pre class="audit-details-pre">${escapeHtml(details)}</pre>`;
+            }
+        }
+
+        function buildQuery() {
+            const params = new URLSearchParams();
+            params.set('limit', Math.min(state.pageSize, PAGE_SIZE_CAP));
+            params.set('offset', (state.page - 1) * state.pageSize);
+            if (state.action) params.set('action', state.action);
+            if (state.entity_type) params.set('entity_type', state.entity_type);
+            if (state.user_id) params.set('user_id', state.user_id);
+            return params.toString();
+        }
+
+        async function loadPage() {
+            const tbody = document.getElementById('auditRows');
+            tbody.innerHTML = '<tr><td colspan="6" class="muted-text">Загрузка…</td></tr>';
+            document.getElementById('auditStatus').textContent = '';
+            try {
+                const data = await api('/api/audit?' + buildQuery());
+                if (!data.items || data.items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="muted-text">Нет записей под выбранные фильтры.</td></tr>';
+                    document.getElementById('auditStatus').textContent = `0 из ${data.total}`;
+                } else {
+                    tbody.innerHTML = data.items.map(row => `
+                        <tr>
+                            <td><code>#${row.id}</code></td>
+                            <td>${escapeHtml(formatDateTime(row.created_at))}</td>
+                            <td>${row.username ? escapeHtml(row.username) : '<span class="muted-text">user#' + row.user_id + '</span>'}</td>
+                            <td><span class="chip chip-action">${escapeHtml(row.action)}</span></td>
+                            <td>${row.entity_type ? `${escapeHtml(row.entity_type)}<br><small class="muted-text">id: ${row.entity_id || '—'}</small>` : '<span class="muted-text">—</span>'}</td>
+                            <td>${prettyDetails(row.details)}</td>
+                        </tr>
+                    `).join('');
+                    const rangeStart = data.offset + 1;
+                    const rangeEnd = data.offset + data.items.length;
+                    document.getElementById('auditStatus').textContent = `Показано ${rangeStart}–${rangeEnd} из ${data.total}`;
+                }
+                renderPagination('auditPagination', { total: data.total, page: state.page, pageSize: state.pageSize }, loadPage);
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="6" class="muted-text">Ошибка: ${escapeHtml(error.message)}</td></tr>`;
+                showToast(error.message, 'error');
+            }
+        }
+
+        function fillSelect(selectEl, options, allLabel) {
+            const current = selectEl.value;
+            selectEl.innerHTML = `<option value="">${allLabel}</option>` + options.map(opt =>
+                `<option value="${escapeHtml(String(opt.value))}">${escapeHtml(opt.label)}</option>`
+            ).join('');
+            selectEl.value = current;
+        }
+
+        async function loadDistinct() {
+            try {
+                const distinct = await api('/api/audit/distinct');
+                fillSelect(document.getElementById('filterAction'), distinct.actions.map(a => ({value: a, label: a})), 'Любые');
+                fillSelect(document.getElementById('filterEntityType'), distinct.entity_types.map(e => ({value: e, label: e})), 'Любые');
+                const userOpts = distinct.users.map(([username, uid]) => ({value: uid, label: `${username} (#${uid})`}));
+                fillSelect(document.getElementById('filterUserId'), userOpts, 'Все');
+            } catch (error) {
+                showToast('Не удалось загрузить фильтры: ' + error.message, 'error');
+            }
+        }
+
+        function readFilters() {
+            state.action = document.getElementById('filterAction').value;
+            state.entity_type = document.getElementById('filterEntityType').value;
+            state.user_id = Number(document.getElementById('filterUserId').value || 0);
+            state.pageSize = Number(document.getElementById('filterPageSize').value || 100);
+        }
+
+        document.getElementById('applyFilters').addEventListener('click', () => {
+            readFilters();
+            state.page = 1;
+            loadPage();
+        });
+        document.getElementById('resetFilters').addEventListener('click', () => {
+            document.getElementById('filterAction').value = '';
+            document.getElementById('filterEntityType').value = '';
+            document.getElementById('filterUserId').value = '';
+            document.getElementById('filterPageSize').value = '100';
+            readFilters();
+            state.page = 1;
+            loadPage();
+        });
+        document.getElementById('filterPageSize').addEventListener('change', () => {
+            readFilters();
+            state.page = 1;
+            loadPage();
+        });
+
+        loadDistinct().then(loadPage);
+    </script>
+    <style>
+        .audit-table-wrapper { overflow-x: auto; }
+        .audit-table { width: 100%; border-collapse: collapse; }
+        .audit-table th, .audit-table td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: top; font-size: 0.92em; }
+        .audit-table thead th { background: rgba(255,255,255,0.03); text-align: left; font-weight: 600; }
+        .audit-details-pre {
+            margin: 0;
+            padding: 8px 10px;
+            background: rgba(0,0,0,0.35);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 6px;
+            font-family: ui-monospace, "SF Mono", Menlo, monospace;
+            font-size: 0.82em;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 160px;
+            overflow-y: auto;
+        }
+        .chip-action { background: rgba(232, 93, 111, 0.16); border-color: rgba(232, 93, 111, 0.4); }
+        .pagination-row { margin-top: 16px; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; }
+        .pagination-row .btn-xs { padding: 4px 10px; font-size: 0.85em; }
+        .muted-text { color: rgba(255,255,255,0.6); }
+    </style>
+</body>
+</html>

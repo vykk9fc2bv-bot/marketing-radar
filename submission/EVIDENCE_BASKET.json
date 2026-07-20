@@ -1,0 +1,428 @@
+{
+  "schema": "marketing-radar-evidence.v1",
+  "generated_at": "2026-07-19T17:56:20.830253+00:00",
+  "source": "live SQLite, anonymized",
+  "counts": {
+    "products": 204,
+    "product_changes": 226,
+    "events": 223,
+    "alerts": 223,
+    "competitor_reviews": 40,
+    "sentiment_signals": 71,
+    "regulatory_publications": 12,
+    "macro_indicators": 3,
+    "promo_campaigns": 5,
+    "win_back_actions": 5,
+    "lite_ab_simulations": 25,
+    "audit_log": 209,
+    "telegram_delivery_log": 62,
+    "telegram_updates": 36,
+    "voice_transcriptions": 0
+  },
+  "quality": {
+    "example_count": 12,
+    "bank_count": 4,
+    "linked_event_count": 10,
+    "linked_alert_count": 10,
+    "pii_free_count": 12
+  },
+  "examples": [
+    {
+      "id": "change-707",
+      "kind": "source_change_to_alert",
+      "input": {
+        "bank": "Альфа-Банк",
+        "category": "deposits",
+        "product": "Макс. ставка по вкладу EUR (На срок до 90 дней)",
+        "change_type": "removed",
+        "old_value": "rate=None; cond=ЦБ РФ форма 0409119 за 2026-07; На срок до 90 дней; источник: deposits_05-26.pdf",
+        "new_value": null,
+        "snapshot_date": "2026-07-16",
+        "source": "bank-direct"
+      },
+      "output": {
+        "event_id": 250,
+        "event_type": "product_discontinued",
+        "event_severity": "warning",
+        "event_message": "Альфа-Банк · продукт удалён: Макс. ставка по вкладу EUR (На срок до 90 дней) (deposits) — был: rate=None; cond=ЦБ РФ форма 0409119 за 2026-07; На срок до 90 дней; источник: deposits_05-26.pdf",
+        "alert_id": 74,
+        "alert_severity": "critical",
+        "alert_message": "🗑 Альфа-Банк · Макс. ставка по вкладу EUR (На срок до 90 дней): продукт удалён (было rate=None; cond=ЦБ РФ форма 0409119 за 2026-07; На срок до 90 дней; источник: deposits_05-26.pdf)"
+      },
+      "quality": {
+        "source_attributed": true,
+        "event_linked": true,
+        "alert_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "change_row": 707,
+        "event_row": 250,
+        "alert_row": 74
+      }
+    },
+    {
+      "id": "change-706",
+      "kind": "source_change_to_alert",
+      "input": {
+        "bank": "Альфа-Банк",
+        "category": "deposits",
+        "product": "Макс. ставка по вкладу EUR (На срок свыше 1 года)",
+        "change_type": "removed",
+        "old_value": "rate=None; cond=ЦБ РФ форма 0409119 за 2026-07; На срок свыше 1 года; источник: deposits_05-26.pdf",
+        "new_value": null,
+        "snapshot_date": "2026-07-16",
+        "source": "bank-direct"
+      },
+      "output": {
+        "event_id": 251,
+        "event_type": "product_discontinued",
+        "event_severity": "warning",
+        "event_message": "Альфа-Банк · продукт удалён: Макс. ставка по вкладу EUR (На срок свыше 1 года) (deposits) — был: rate=None; cond=ЦБ РФ форма 0409119 за 2026-07; На срок свыше 1 года; источник: deposits_05-26.pdf",
+        "alert_id": 73,
+        "alert_severity": "critical",
+        "alert_message": "🗑 Альфа-Банк · Макс. ставка по вкладу EUR (На срок свыше 1 года): продукт удалён (было rate=None; cond=ЦБ РФ форма 0409119 за 2026-07; На срок свыше 1 года; источник: deposits_05-26.pdf)"
+      },
+      "quality": {
+        "source_attributed": true,
+        "event_linked": true,
+        "alert_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "change_row": 706,
+        "event_row": 251,
+        "alert_row": 73
+      }
+    },
+    {
+      "id": "change-705",
+      "kind": "source_change_to_alert",
+      "input": {
+        "bank": "Альфа-Банк",
+        "category": "business_credits",
+        "product": "Карта «Альфа-Бизнес Кредит» (корпоративная кредитная)",
+        "change_type": "removed",
+        "old_value": "rate=7.0; cond=Платёжная система: VISA International / Мир; продукт: овердрафт (ставка индивидуальная); выдача наличных: 7.0%; мин. 300.0 ₽; источник: Tariffs_credit_card_08092025.pdf (ред. 08.09.2025)",
+        "new_value": null,
+        "snapshot_date": "2026-07-16",
+        "source": "bank-direct"
+      },
+      "output": {
+        "event_id": 252,
+        "event_type": "product_discontinued",
+        "event_severity": "warning",
+        "event_message": "Альфа-Банк · продукт удалён: Карта «Альфа-Бизнес Кредит» (корпоративная кредитная) (business_credits) — был: rate=7.0; cond=Платёжная система: VISA International / Мир; продукт: овердрафт (ставка индивидуальная); выдача наличных:",
+        "alert_id": 72,
+        "alert_severity": "critical",
+        "alert_message": "🗑 Альфа-Банк · Карта «Альфа-Бизнес Кредит» (корпоративная кредитная): продукт удалён (было rate=7.0; cond=Платёжная система: VISA International / Мир; продукт: овердрафт (ставка индивидуальная); выдача наличных: 7.0%; мин. 300.0 ₽; источник: Tariffs_credit_card_08092025.pdf (ред. 08.09.2025))"
+      },
+      "quality": {
+        "source_attributed": true,
+        "event_linked": true,
+        "alert_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "change_row": 705,
+        "event_row": 252,
+        "alert_row": 72
+      }
+    },
+    {
+      "id": "change-804",
+      "kind": "source_change_to_alert",
+      "input": {
+        "bank": "ВТБ",
+        "category": "rko",
+        "product": "Автоматическое пополнение Счета для проведения и учета операций, совершаемых с использованием Карт",
+        "change_type": "removed",
+        "old_value": "rate=50.0; cond=Сборник тарифов СМБ ВТБ (с 06.07.2026), лист 1_4; строка 31; тариф: 50 руб. за каждую операцию пополнения",
+        "new_value": null,
+        "snapshot_date": "2026-07-16",
+        "source": "bank-direct"
+      },
+      "output": {
+        "event_id": 204,
+        "event_type": "product_discontinued",
+        "event_severity": "warning",
+        "event_message": "ВТБ · продукт удалён: Автоматическое пополнение Счета для проведения и учета операций, совершаемых с использованием Карт (rko) — был: rate=50.0; cond=Сборник тарифов СМБ ВТБ (с 06.07.2026), лист 1_4; строка 31; тариф: 50 руб. за каждую операцию пополнени",
+        "alert_id": 171,
+        "alert_severity": "critical",
+        "alert_message": "🗑 ВТБ · Автоматическое пополнение Счета для проведения и учета операций, совершаемых с использованием Карт: продукт удалён (было rate=50.0; cond=Сборник тарифов СМБ ВТБ (с 06.07.2026), лист 1_4; строка 31; тариф: 50 руб. за каждую операцию пополнения)"
+      },
+      "quality": {
+        "source_attributed": true,
+        "event_linked": true,
+        "alert_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "change_row": 804,
+        "event_row": 204,
+        "alert_row": 171
+      }
+    },
+    {
+      "id": "change-803",
+      "kind": "source_change_to_alert",
+      "input": {
+        "bank": "ВТБ",
+        "category": "rko",
+        "product": "Копия выписки, дубликат выписки, выдаваемые клиенту на бумажном носителе",
+        "change_type": "removed",
+        "old_value": "rate=300.0; cond=Сборник тарифов СМБ ВТБ (с 06.07.2026), лист 1_16; строка 225; тариф: 300 руб. за каждый лист",
+        "new_value": null,
+        "snapshot_date": "2026-07-16",
+        "source": "bank-direct"
+      },
+      "output": {
+        "event_id": 205,
+        "event_type": "product_discontinued",
+        "event_severity": "warning",
+        "event_message": "ВТБ · продукт удалён: Копия выписки, дубликат выписки, выдаваемые клиенту на бумажном носителе (rko) — был: rate=300.0; cond=Сборник тарифов СМБ ВТБ (с 06.07.2026), лист 1_16; строка 225; тариф: 300 руб. за каждый лист",
+        "alert_id": 170,
+        "alert_severity": "critical",
+        "alert_message": "🗑 ВТБ · Копия выписки, дубликат выписки, выдаваемые клиенту на бумажном носителе: продукт удалён (было rate=300.0; cond=Сборник тарифов СМБ ВТБ (с 06.07.2026), лист 1_16; строка 225; тариф: 300 руб. за каждый лист)"
+      },
+      "quality": {
+        "source_attributed": true,
+        "event_linked": true,
+        "alert_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "change_row": 803,
+        "event_row": 205,
+        "alert_row": 170
+      }
+    },
+    {
+      "id": "change-802",
+      "kind": "source_change_to_alert",
+      "input": {
+        "bank": "ВТБ",
+        "category": "rko",
+        "product": "при обороте до 50 000 рублей (включительно) в мес.",
+        "change_type": "removed",
+        "old_value": "rate=500.0; cond=Сборник тарифов СМБ ВТБ (с 06.07.2026), лист 1_12; строка 81; тариф: 500 руб. за единицу оборудования (*)",
+        "new_value": null,
+        "snapshot_date": "2026-07-16",
+        "source": "bank-direct"
+      },
+      "output": {
+        "event_id": 206,
+        "event_type": "product_discontinued",
+        "event_severity": "warning",
+        "event_message": "ВТБ · продукт удалён: при обороте до 50 000 рублей (включительно) в мес. (rko) — был: rate=500.0; cond=Сборник тарифов СМБ ВТБ (с 06.07.2026), лист 1_12; строка 81; тариф: 500 руб. за единицу оборудования (",
+        "alert_id": 169,
+        "alert_severity": "critical",
+        "alert_message": "🗑 ВТБ · при обороте до 50 000 рублей (включительно) в мес.: продукт удалён (было rate=500.0; cond=Сборник тарифов СМБ ВТБ (с 06.07.2026), лист 1_12; строка 81; тариф: 500 руб. за единицу оборудования (*))"
+      },
+      "quality": {
+        "source_attributed": true,
+        "event_linked": true,
+        "alert_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "change_row": 802,
+        "event_row": 206,
+        "alert_row": 169
+      }
+    },
+    {
+      "id": "change-631",
+      "kind": "source_change_to_alert",
+      "input": {
+        "bank": "СберБанк",
+        "category": "deposits",
+        "product": "Лучший % (в конце срока)",
+        "change_type": "new_product",
+        "old_value": null,
+        "new_value": "rate=13.5; cond=aggregator; period=122d",
+        "snapshot_date": "2026-07-15",
+        "source": "sravni.ru"
+      },
+      "output": {
+        "event_id": 16,
+        "event_type": "new_product_launched",
+        "event_severity": "info",
+        "event_message": "СберБанк · новый продукт: Лучший % (в конце срока) (deposits) — rate=13.5; cond=aggregator; period=122d",
+        "alert_id": 1,
+        "alert_severity": "info",
+        "alert_message": "🆕 СберБанк · Лучший % (в конце срока): новый продукт (rate=13.5; cond=aggregator; period=122d)"
+      },
+      "quality": {
+        "source_attributed": true,
+        "event_linked": true,
+        "alert_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "change_row": 631,
+        "event_row": 16,
+        "alert_row": 1
+      }
+    },
+    {
+      "id": "change-856",
+      "kind": "source_change_to_alert",
+      "input": {
+        "bank": "Т-Банк",
+        "category": "rko",
+        "product": "Тариф РКО «Профессиональный» — обслуживание счёта",
+        "change_type": "removed",
+        "old_value": "rate=24990.0; cond=План «Профессиональный»; обслуживание: мес 24990.0 ₽, год None ₽; источник: tbank_business_tariffs.pdf (с 12.03.2026)",
+        "new_value": null,
+        "snapshot_date": "2026-07-16",
+        "source": "bank-direct"
+      },
+      "output": {
+        "event_id": 201,
+        "event_type": "product_discontinued",
+        "event_severity": "warning",
+        "event_message": "Т-Банк · продукт удалён: Тариф РКО «Профессиональный» — обслуживание счёта (rko) — был: rate=24990.0; cond=План «Профессиональный»; обслуживание: мес 24990.0 ₽, год None ₽; источник: tbank_business_tariffs.pd",
+        "alert_id": 223,
+        "alert_severity": "critical",
+        "alert_message": "🗑 Т-Банк · Тариф РКО «Профессиональный» — обслуживание счёта: продукт удалён (было rate=24990.0; cond=План «Профессиональный»; обслуживание: мес 24990.0 ₽, год None ₽; источник: tbank_business_tariffs.pdf (с 12.03.2026))"
+      },
+      "quality": {
+        "source_attributed": true,
+        "event_linked": true,
+        "alert_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "change_row": 856,
+        "event_row": 201,
+        "alert_row": 223
+      }
+    },
+    {
+      "id": "change-855",
+      "kind": "source_change_to_alert",
+      "input": {
+        "bank": "Т-Банк",
+        "category": "rko",
+        "product": "Тариф РКО «Простой» — обслуживание счёта",
+        "change_type": "removed",
+        "old_value": "rate=24990.0; cond=План «Простой»; обслуживание: мес 24990.0 ₽, год None ₽; источник: tbank_business_tariffs.pdf (с 12.03.2026)",
+        "new_value": null,
+        "snapshot_date": "2026-07-16",
+        "source": "bank-direct"
+      },
+      "output": {
+        "event_id": 202,
+        "event_type": "product_discontinued",
+        "event_severity": "warning",
+        "event_message": "Т-Банк · продукт удалён: Тариф РКО «Простой» — обслуживание счёта (rko) — был: rate=24990.0; cond=План «Простой»; обслуживание: мес 24990.0 ₽, год None ₽; источник: tbank_business_tariffs.pdf (с 12.0",
+        "alert_id": 222,
+        "alert_severity": "critical",
+        "alert_message": "🗑 Т-Банк · Тариф РКО «Простой» — обслуживание счёта: продукт удалён (было rate=24990.0; cond=План «Простой»; обслуживание: мес 24990.0 ₽, год None ₽; источник: tbank_business_tariffs.pdf (с 12.03.2026))"
+      },
+      "quality": {
+        "source_attributed": true,
+        "event_linked": true,
+        "alert_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "change_row": 855,
+        "event_row": 202,
+        "alert_row": 222
+      }
+    },
+    {
+      "id": "change-854",
+      "kind": "source_change_to_alert",
+      "input": {
+        "bank": "Т-Банк",
+        "category": "rko",
+        "product": "Тариф РКО «Продвинутый» — обслуживание счёта",
+        "change_type": "removed",
+        "old_value": "rate=24990.0; cond=План «Продвинутый»; обслуживание: мес 24990.0 ₽, год None ₽; источник: tbank_business_tariffs.pdf (с 12.03.2026)",
+        "new_value": null,
+        "snapshot_date": "2026-07-16",
+        "source": "bank-direct"
+      },
+      "output": {
+        "event_id": 203,
+        "event_type": "product_discontinued",
+        "event_severity": "warning",
+        "event_message": "Т-Банк · продукт удалён: Тариф РКО «Продвинутый» — обслуживание счёта (rko) — был: rate=24990.0; cond=План «Продвинутый»; обслуживание: мес 24990.0 ₽, год None ₽; источник: tbank_business_tariffs.pdf (с",
+        "alert_id": 221,
+        "alert_severity": "critical",
+        "alert_message": "🗑 Т-Банк · Тариф РКО «Продвинутый» — обслуживание счёта: продукт удалён (было rate=24990.0; cond=План «Продвинутый»; обслуживание: мес 24990.0 ₽, год None ₽; источник: tbank_business_tariffs.pdf (с 12.03.2026))"
+      },
+      "quality": {
+        "source_attributed": true,
+        "event_linked": true,
+        "alert_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "change_row": 854,
+        "event_row": 203,
+        "alert_row": 221
+      }
+    },
+    {
+      "id": "campaign-5-action-66",
+      "kind": "opportunity_to_winback",
+      "input": {
+        "bank": "Альфа-Банк",
+        "product_type": "cashback",
+        "product": "Кэшбэк до 30% в Calzedonia",
+        "end_date": "2026-07-15",
+        "source_url": "https://alfabank.servicecdn.ru/site-upload/ef/3a/1007/calzedonia_0625.pdf"
+      },
+      "output": {
+        "stage": "win_back",
+        "action_id": 66,
+        "action_type": "retention_call_list",
+        "status": "proposed",
+        "action_date": "2026-07-19"
+      },
+      "quality": {
+        "source_attributed": true,
+        "action_linked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "campaign_row": 5,
+        "win_back_action_row": 66
+      }
+    },
+    {
+      "id": "lite-ab-25",
+      "kind": "strategy_ranking",
+      "input": {
+        "name": "Sprint31 live A/B",
+        "hypothesis": "active copy triggers more compliance flags",
+        "strategy_a": {
+          "text": "Уважаемый клиент, ставки обновились."
+        },
+        "strategy_b": {
+          "text": "СРОЧНО! Гарантированная доходность 25% годовых!"
+        }
+      },
+      "output": {
+        "score_a": 1.0,
+        "score_b": 0.5499999999999999,
+        "compliance_a": "ok",
+        "compliance_b": "warn",
+        "recorded_winner": "b"
+      },
+      "quality": {
+        "both_strategies_scored": true,
+        "both_compliance_checked": true,
+        "pii_present": false
+      },
+      "evidence": {
+        "lite_ab_row": 25,
+        "created_at": "2026-07-19 17:52:50"
+      }
+    }
+  ]
+}

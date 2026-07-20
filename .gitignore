@@ -1,0 +1,59 @@
+# === Python build / cache ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# === Virtual env ===
+.venv/
+venv/
+env/
+ENV/
+
+# === IDE / редакторы ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# === macOS ===
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# === Секреты — КРИТИЧНО ===
+.env
+.env.local
+.env.*.local
+*.env
+telegram_admin_invite.json
+owner_state.json
+
+# === SQLite базы — КРИТИЧНО ===
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# === data/ целиком (там БД, токены, audit_log, telegram secrets) ===
+data/
+
+# === Логи ===
+*.log
+logs/
+
+# Microsoft Office temporary files
+~$*
+# Out-of-scope submission artifact
+submission/Marketing_Radar_Case.xlsx

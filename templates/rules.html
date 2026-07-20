@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Пороги событий</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <div>
+                <h1>⚙️ Пороги событий</h1>
+                <p class="page-subtitle">Настройки детектора хранятся в event_rules.json и применяются со следующего запуска мониторинга.</p>
+            </div>
+            <button id="saveRules" class="btn btn-primary btn-auto">Сохранить</button>
+        </header>
+        <section class="card">
+            <div id="rulesStatus" class="muted-text">Загрузка…</div>
+            <form id="rulesForm" class="form-grid"></form>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        let rules = {};
+        const labels = {
+            rate_hike: 'Рост ставки',
+            rate_cut: 'Снижение ставки',
+            new_product_launched: 'Новый продукт',
+            product_discontinued: 'Продукт снят',
+            cashback_changed: 'Изменение кешбэка',
+            promo_ending_soon: 'Акция заканчивается'
+        };
+        const numericLabels = {
+            threshold_pp: 'Порог, п.п.',
+            lookback_days: 'Окно анализа, дней',
+            window_days: 'Окно до окончания, дней',
+            min_window_days: 'Минимум до окончания, дней',
+            avg_score_threshold: 'Средний sentiment не выше',
+            min_negative_count: 'Минимум негативных сигналов'
+        };
+        function renderRules() {
+            const form = document.getElementById('rulesForm');
+            form.innerHTML = Object.entries(rules).map(([name, config]) => {
+                const numeric = Object.entries(numericLabels).filter(([key]) => Object.hasOwn(config, key)).map(([key, label]) => `
+                    <label><span>${label}</span><input type="number" step="${key === 'threshold_pp' || key === 'avg_score_threshold' ? '0.01' : '1'}" min="${key === 'avg_score_threshold' ? '-1' : '0'}" max="${key === 'avg_score_threshold' ? '1' : ''}" data-rule="${name}" data-key="${key}" value="${config[key]}"></label>`).join('');
+                const keywords = Array.isArray(config.keywords) ? `
+                    <label class="form-span-2"><span>Ключевые слова (через запятую)</span><input data-rule="${name}" data-key="keywords" value="${escapeHtml(config.keywords.join(', '))}"></label>` : '';
+                return `<fieldset class="card rule-card"><legend>${escapeHtml(labels[name] || name)}</legend>
+                    <label><span>Правило включено</span><input type="checkbox" data-rule="${name}" data-key="enabled" ${config.enabled ? 'checked' : ''}></label>
+                    <label><span>Серьёзность</span><select data-rule="${name}" data-key="severity"><option value="info" ${config.severity === 'info' ? 'selected' : ''}>info</option><option value="warning" ${config.severity === 'warning' ? 'selected' : ''}>warning</option><option value="critical" ${config.severity === 'critical' ? 'selected' : ''}>critical</option></select></label>
+                    ${numeric}${keywords}
+                </fieldset>`;
+            }).join('');
+        }
+        function collectRules() {
+            const result = structuredClone(rules);
+            document.querySelectorAll('[data-rule][data-key]').forEach(input => {
+                const name = input.dataset.rule;
+                const key = input.dataset.key;
+                if (key === 'enabled') result[name][key] = input.checked;
+                else if (key === 'keywords') result[name][key] = input.value.split(',').map(x => x.trim()).filter(Boolean);
+                else if (key === 'threshold_pp' || key === 'avg_score_threshold') result[name][key] = Number(input.value);
+                else if (key.endsWith('_days') || key === 'min_negative_count') result[name][key] = Number.parseInt(input.value, 10);
+                else result[name][key] = input.value;
+            });
+            return result;
+        }
+        async function loadRules() {
+            try {
+                const data = await api('/api/rules');
+                rules = data.rules;
+                renderRules();
+                document.getElementById('rulesStatus').textContent = `Загружено правил: ${Object.keys(rules).length}`;
+            } catch (error) {
+                document.getElementById('rulesStatus').textContent = error.message;
+            }
+        }
+        document.getElementById('saveRules').addEventListener('click', async () => {
+            try {
+                const data = await apiPut('/api/rules', { rules: collectRules() });
+                rules = data.rules;
+                renderRules();
+                document.getElementById('rulesStatus').textContent = 'Сохранено и записано в аудит-лог';
+                showToast('Пороги сохранены', 'success');
+            } catch (error) { showToast(error.message, 'error'); }
+        });
+        loadRules();
+    </script>
+</body>
+</html>

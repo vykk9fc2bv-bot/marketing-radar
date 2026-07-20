@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Регуляторные публикации</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1>📜 Регуляторные публикации</h1>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить</button>
+                {% if user.role == 'admin' %}
+                <button id="forceRefreshBtn" class="btn btn-default">⚡ Перепарсить</button>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="filters-bar">
+            <span class="filter-chip" style="background:transparent;border:none;color:var(--text-muted);cursor:default;">Источник:</span>
+            <button class="filter-chip active" data-agency="">Все</button>
+            <button class="filter-chip" data-agency="cbr">ЦБ РФ</button>
+            <button class="filter-chip" data-agency="fas">ФАС</button>
+        </div>
+
+        <section class="card">
+            <h3 id="resultTitle">Загрузка…</h3>
+            <div id="feedContainer">
+                <div class="empty-state">Загрузка…</div>
+            </div>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        let activeAgency = '';
+
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '';
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function fmtDate(s) {
+            if (!s) return '';
+            try { return new Date(s).toLocaleString('ru-RU'); } catch { return s; }
+        }
+
+        async function loadFeed() {
+            const c = document.getElementById('feedContainer');
+            c.innerHTML = `<div class="empty-state">Загрузка…</div>`;
+            const params = new URLSearchParams();
+            if (activeAgency) params.set('agency', activeAgency);
+            params.set('limit', '50');
+            try {
+                const data = await api('/api/regulatory/feed?' + params.toString());
+                document.getElementById('resultTitle').textContent = `Публикаций: ${data.total}`;
+                if (!data.items.length) {
+                    c.innerHTML = `<div class="empty-state">
+                        Публикаций пока нет.
+                        <div class="hint">Нажмите «⚡ Перепарсить» (admin), чтобы загрузить RSS-ленты ЦБ/ФАС.</div>
+                    </div>`;
+                    return;
+                }
+                c.innerHTML = data.items.map(it => {
+                    const date = (it.published_at || '').substring(0, 16).replace('T', ' ');
+                    const link = it.url
+                        ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener" style="color:var(--primary);text-decoration:none;">${escapeHtml(it.title)}</a>`
+                        : escapeHtml(it.title);
+                    return `
+                        <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:0.85rem;margin-bottom:0.6rem;border-left:4px solid ${it.agency === 'cbr' ? 'var(--primary)' : 'var(--warning)'};">
+                            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.4rem;">
+                                <span class="severity-pill ${it.agency === 'cbr' ? 'info' : 'warning'}">${escapeHtml((it.agency || '').toUpperCase())}</span>
+                                <span style="color:var(--text-muted);font-size:0.8rem;">${escapeHtml(date)}</span>
+                            </div>
+                            <div style="font-weight:500;margin-bottom:0.4rem;">${link}</div>
+                            ${it.summary ? `<div style="color:var(--text-muted);font-size:0.85rem;">${escapeHtml(it.summary.slice(0, 280))}${it.summary.length > 280 ? '…' : ''}</div>` : ''}
+                        </div>`;
+                }).join('');
+            } catch (err) {
+                c.innerHTML = `<div class="empty-state">⚠️ ${escapeHtml(err.message || String(err))}</div>`;
+            }
+        }
+
+        document.querySelectorAll('[data-agency]').forEach(b => {
+            b.addEventListener('click', () => {
+                document.querySelectorAll('[data-agency]').forEach(x => x.classList.remove('active'));
+                b.classList.add('active');
+                activeAgency = b.dataset.agency;
+                loadFeed();
+            });
+        });
+        document.getElementById('refreshBtn').addEventListener('click', loadFeed);
+        const forceBtn = document.getElementById('forceRefreshBtn');
+        if (forceBtn) {
+            forceBtn.addEventListener('click', async () => {
+                forceBtn.disabled = true;
+                showToast('⏳ Перепарсинг RSS…', 'info');
+                try {
+                    const r = await apiPost('/api/macro/refresh', {});
+                    showToast(`✓ CBR=${r.macro?.key_rate?.value ?? 'n/a'}%, RSS ${r.regulatory?.totals?.inserted ?? 0} новых`, 'success');
+                    loadFeed();
+                } catch (err) {
+                    showToast('⚠️ ' + err.message, 'error');
+                } finally {
+                    forceBtn.disabled = false;
+                }
+            });
+        }
+        loadFeed();
+    </script>
+</body>
+</html>

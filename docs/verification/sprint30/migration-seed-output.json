@@ -1,0 +1,38 @@
+{
+  "migration_run_1": {
+    "argv": [
+      "python3",
+      "data/_migrate_sprint30_sentiment_opportunities.py"
+    ],
+    "exit_code": 0,
+    "stdout": "{'status': 'ok', 'competitor_reviews': 40, 'promo_campaigns': 5}\n",
+    "stderr": "/Users/dimabragin/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020\n  warnings.warn(\n"
+  },
+  "migration_run_2": {
+    "argv": [
+      "python3",
+      "data/_migrate_sprint30_sentiment_opportunities.py"
+    ],
+    "exit_code": 0,
+    "stdout": "{'status': 'ok', 'competitor_reviews': 40, 'promo_campaigns': 5}\n",
+    "stderr": "/Users/dimabragin/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020\n  warnings.warn(\n"
+  },
+  "seed_run_1": {
+    "argv": [
+      "python3",
+      "data/_seed_sprint30_promos.py"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"status\": \"ok\", \"verified_at\": \"2026-07-15\", \"total\": 5, \"created\": 0, \"updated\": 5}\n",
+    "stderr": ""
+  },
+  "seed_run_2": {
+    "argv": [
+      "python3",
+      "data/_seed_sprint30_promos.py"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"status\": \"ok\", \"verified_at\": \"2026-07-15\", \"total\": 5, \"created\": 0, \"updated\": 5}\n",
+    "stderr": ""
+  }
+}

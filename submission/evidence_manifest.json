@@ -1,0 +1,109 @@
+{
+  "schema": "marketing-radar-submission-manifest.v1",
+  "generated_at": "2026-07-19T17:56:21.035754+00:00",
+  "publication_status": "local_only_not_published",
+  "verification": {
+    "live_http_28": "PASS:28/28",
+    "full_unittest": "PASS:487 tests",
+    "bootstrap_contract": "PASS:fresh fail-closed + existing DB no-op",
+    "voice_live": "BLOCKED:no_incoming_voice_and_no_stt_credential"
+  },
+  "owner_actions": [
+    "fill TB/GOSB",
+    "add repository URL",
+    "record narrated MP4 under 3 minutes",
+    "optional approved STT + voice"
+  ],
+  "files": [
+    {
+      "name": "00_READ_ME_FIRST.txt",
+      "bytes": 539,
+      "sha256": "7cbd36e06d45f3f5a387779a62b6ea7321f40741ae98d1d45799c896e73e702f"
+    },
+    {
+      "name": "DEMO_SCRIPT.md",
+      "bytes": 7645,
+      "sha256": "0dc3a3accd364391997d5caa79452ea4bb6a2f2d6e0cd60f5fe973abb7b5e9a6"
+    },
+    {
+      "name": "EVIDENCE_BASKET.json",
+      "bytes": 19949,
+      "sha256": "be3c3d8bc4bdbd84b64a726dc3f730d8497a00841208fb0b7d0784772910cd53"
+    },
+    {
+      "name": "EVIDENCE_BASKET.md",
+      "bytes": 3989,
+      "sha256": "f194b968d679d22e363c86f7b0b54da3862f371868c41629bbf528fd09a3b72b"
+    },
+    {
+      "name": "Marketing_Radar_Case.xlsx",
+      "bytes": 7379,
+      "sha256": "2f106ff9bef9878890c90b4bb903987756b80015e2842aaecd6dcfd922a8745d"
+    },
+    {
+      "name": "Marketing_Radar_Demo_Script.pdf",
+      "bytes": 85054,
+      "sha256": "6de204a7117b81af28f3ded7724dc8665e82fdc6b42f7b30ac4a2d8137a759a6"
+    },
+    {
+      "name": "Marketing_Radar_Evidence_12_Examples.pdf",
+      "bytes": 77164,
+      "sha256": "dd1242a52c87d0cb0dba23a0125bcc6e9338a96f7439febaa9edc3201879e1d9"
+    },
+    {
+      "name": "Marketing_Radar_Project_Results.pdf",
+      "bytes": 86996,
+      "sha256": "406b1e2f561cfe893042ef0212725f8732dd0a3bdf356541797024b4ae00ed13"
+    },
+    {
+      "name": "Marketing_Radar_Project_Results.pptx",
+      "bytes": 43701,
+      "sha256": "89850d577433237ae1a335abcf0c41cb390ef46326ff75c960d127379461a5e8"
+    },
+    {
+      "name": "Marketing_Radar_Project_Results_Report.pdf",
+      "bytes": 84686,
+      "sha256": "77ab7eb36e65eabcd1ad1d989791c46a52cd64842edbda9b4deafd2ab059ffa8"
+    },
+    {
+      "name": "Marketing_Radar_Project_Results_preview.html",
+      "bytes": 7013,
+      "sha256": "cc37989dc03e6ebabc46147733c7f55835d3f1ccbc88bcdea7d6f632a1861c5c"
+    },
+    {
+      "name": "Marketing_Radar_Proposal_vs_Result.pdf",
+      "bytes": 92822,
+      "sha256": "41f3375bdff2800f4cdb819972c91062dfbede83da021e6eae8ca78d058a0470"
+    },
+    {
+      "name": "Marketing_Radar_Security_Stability.pdf",
+      "bytes": 72381,
+      "sha256": "5c1675aadc8170baed1653b84d84835d5ea50297bfa5397d7c2327a609d6811b"
+    },
+    {
+      "name": "PACKAGE_README.txt",
+      "bytes": 539,
+      "sha256": "7cbd36e06d45f3f5a387779a62b6ea7321f40741ae98d1d45799c896e73e702f"
+    },
+    {
+      "name": "PROJECT_RESULTS_REPORT.md",
+      "bytes": 8075,
+      "sha256": "b014d463a3a7938524b2582e519bddf350c09196667069f7a10f2d22070387b5"
+    },
+    {
+      "name": "PROPOSAL_VS_RESULT.md",
+      "bytes": 10228,
+      "sha256": "3e5aa7c74911925fe42425c7588fb4ebdcae4dcf98e9da928dfc5aa5a0ad42a4"
+    },
+    {
+      "name": "SECURITY_STABILITY.md",
+      "bytes": 2174,
+      "sha256": "fbfc83f6c26ff30dcd0f40a385534e2bd2b348180eb58837926b13e320d97b84"
+    },
+    {
+      "name": "SUBMISSION_CHECKLIST.md",
+      "bytes": 2454,
+      "sha256": "55f0c701d3bced8d15f81ca88eb71d0ab10e7968680c91e4aa00dd7adeb05f08"
+    }
+  ]
+}

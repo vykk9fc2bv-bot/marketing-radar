@@ -1,0 +1,57 @@
+{
+  "date": "2026-07-16",
+  "status": "ok",
+  "steps": {
+    "daily": "ok",
+    "events": "ok",
+    "rss": "ok",
+    "lifecycle": "ok",
+    "win_back": "ok",
+    "notif": "ok",
+    "field_reports": "ok"
+  },
+  "notif": {
+    "status": "ok",
+    "date": "2026-07-16",
+    "app_version": "4.4.0",
+    "delivery_mode": "live",
+    "allowed_kinds": [
+      "opportunity_T30"
+    ],
+    "items_by_kind": {
+      "opportunity_T30": 1
+    },
+    "total_items": 1,
+    "total_sent": 1,
+    "total_simulated": 0,
+    "total_skipped": 0,
+    "total_failed": 0,
+    "total_send_unknown": 0,
+    "dispatch": {
+      "opportunity_T30": {
+        "kind": "opportunity_T30",
+        "delivery_mode": "live",
+        "items": 1,
+        "sent": [
+          216719090
+        ],
+        "simulated": [],
+        "skipped": [],
+        "failed": [],
+        "send_unknown": [],
+        "by_event": [
+          {
+            "event_id": -1000004,
+            "sent": [
+              216719090
+            ],
+            "simulated": [],
+            "skipped": [],
+            "failed": [],
+            "send_unknown": []
+          }
+        ]
+      }
+    }
+  }
+}

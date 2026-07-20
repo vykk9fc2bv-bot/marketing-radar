@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Compliance pre-check</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <div>
+                <h1>🛡️ Compliance pre-check</h1>
+                <p class="page-subtitle">Детерминированный baseline: legal / regulatory / brand. Это triage, не юридическое заключение.</p>
+            </div>
+            <button id="check" class="btn btn-primary btn-auto">Проверить текст</button>
+        </header>
+        <section class="card">
+            <label class="form-group"><span>Текст для проверки</span><textarea id="text" rows="10" placeholder="Вставьте текст рекламного сообщения или скрипта…"></textarea></label>
+            <div id="result" class="empty-state">Результат появится здесь.</div>
+        </section>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        document.getElementById('check').addEventListener('click', async () => {
+            const text = document.getElementById('text').value;
+            try {
+                const result = await apiPost('/api/compliance/check', { text });
+                const flags = result.flags.length ? `<ul>${result.flags.map(flag => `<li><strong>${escapeHtml(flag.level.toUpperCase())} · ${escapeHtml(flag.category)}</strong>: ${escapeHtml(flag.message)}<br><span class="muted-text">${escapeHtml(flag.suggestion)}</span></li>`).join('')}</ul>` : '<p>Совпадений с baseline не найдено.</p>';
+                document.getElementById('result').innerHTML = `<h3>Уровень: ${escapeHtml(result.level.toUpperCase())}</h3>${flags}<p class="muted-text">Правил: ${result.rule_count}. ${escapeHtml(result.disclaimer)}</p>`;
+            } catch (error) { document.getElementById('result').innerHTML = `<p class="error-text">⚠️ ${escapeHtml(error.message)}</p>`; }
+        });
+    </script>
+</body>
+</html>

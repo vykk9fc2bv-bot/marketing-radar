@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Дашборд</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1>Дашборд</h1>
+            <div class="header-actions">
+                <button id="refreshBtn" class="btn btn-default">🔄 Обновить</button>
+            </div>
+        </header>
+        <div class="stats-grid" id="statsGrid">
+            <!-- Stats cards will be loaded here -->
+        </div>
+        <section class="card" id="macroCard" style="display:none;">
+            <h3>📊 Макроэкономика — ЦБ РФ</h3>
+            <div class="macro-card" id="macroGrid"></div>
+            <div style="margin-top:0.5rem;font-size:0.8rem;color:var(--text-muted);">
+                Источник: <a href="https://www.cbr-xml-daily.ru/" target="_blank" rel="noopener" style="color:var(--primary);">cbr-xml-daily.ru</a>
+                · <a href="/regulatory" style="color:var(--primary);">Регуляторные публикации →</a>
+            </div>
+        </section>
+        <section class="card">
+            <h3>📜 Свежие изменения ставок</h3>
+            <div id="recentChanges" class="recent-changes">
+                <div class="timeline-empty">Загрузка…</div>
+            </div>
+        </section>
+        <div class="content-grid">
+            <section class="card">
+                <h3>📈 Динамика изменений</h3>
+                <div id="changesChart" class="chart-container"></div>
+            </section>
+            <section class="card">
+                <h3>🏦 Конкуренты</h3>
+                <div id="competitorsList"></div>
+            </section>
+        </div>
+    </main>
+    <script src="/static/js/app.js"></script>
+    <script>
+        // Load dashboard stats
+        async function loadDashboard() {
+            try {
+                const stats = await api('/api/dashboard/stats');
+                
+                document.getElementById('statsGrid').innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-value">${stats.total_products || 0}</div>
+                        <div class="stat-label">Всего продуктов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${stats.weekly_changes || 0}</div>
+                        <div class="stat-label">Изменений за неделю</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${stats.unread_alerts || 0}</div>
+                        <div class="stat-label">Непрочитанных алертов</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${stats.active_promos || 0}</div>
+                        <div class="stat-label">Активных акций</div>
+                    </div>
+                    <a class="stat-card stat-card-link" href="/reviews">
+                        <div class="stat-value">${stats.negative_reviews_30d || 0}</div>
+                        <div class="stat-label">Негативных отзывов за 30 дней</div>
+                    </a>
+                    <a class="stat-card stat-card-link" href="/opportunities">
+                        <div class="stat-value">${stats.actionable_windows || 0}</div>
+                        <div class="stat-label">Активных окон возможностей</div>
+                    </a>
+                `;
+                
+                // Update alert count badge
+                if (stats.unread_alerts > 0) {
+                    const badge = document.getElementById('alertCount');
+                    badge.textContent = stats.unread_alerts;
+                    badge.style.display = 'inline-block';
+                }
+
+                // Render macro card
+                if (stats.macro) {
+                    renderMacro(stats.macro);
+                }
+                
+                // Load recent rate changes (Sprint 2.9: phase 1 history)
+                try {
+                    const recent = await api('/api/products/recent-changes');
+                    document.getElementById('recentChanges').innerHTML = renderRecentChanges(recent);
+                } catch (e) {
+                    console.error('Failed to load recent changes:', e);
+                }
+
+                // Load competitors
+                const competitors = await api('/api/competitors');
+                const competitorsList = document.getElementById('competitorsList');
+                competitorsList.innerHTML = competitors.map(c => `
+                    <div class="competitor-item ${c.active ? 'active' : 'inactive'}">
+                        <span class="competitor-name">${c.name}</span>
+                        <span class="competitor-domain">${c.domain}</span>
+                        <span class="competitor-segment">${c.segment === 'both' ? 'Розница + SMB' : c.segment === 'retail' ? 'Розница' : 'SMB'}</span>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Failed to load dashboard:', err);
+            }
+        }
+        
+        document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
+        loadDashboard();
+
+        function renderMacro(macro) {
+            const card = document.getElementById('macroCard');
+            const grid = document.getElementById('macroGrid');
+            const items = [];
+            if (macro.cbr_key_rate) {
+                const kr = macro.cbr_key_rate;
+                items.push(`<div class="macro-cell">
+                    <div class="label">Ключевая ставка ЦБ</div>
+                    <div class="value">${kr.value}%</div>
+                    <div class="delta">с ${kr.observed_at}</div>
+                </div>`);
+            }
+            if (macro.cbr_usd) {
+                items.push(`<div class="macro-cell">
+                    <div class="label">USD / RUB</div>
+                    <div class="value">${macro.cbr_usd.value.toFixed(2)}</div>
+                    <div class="delta">${macro.cbr_usd.observed_at}</div>
+                </div>`);
+            }
+            if (macro.cbr_eur) {
+                items.push(`<div class="macro-cell">
+                    <div class="label">EUR / RUB</div>
+                    <div class="value">${macro.cbr_eur.value.toFixed(2)}</div>
+                    <div class="delta">${macro.cbr_eur.observed_at}</div>
+                </div>`);
+            }
+            if (items.length === 0) {
+                card.style.display = 'none';
+                return;
+            }
+            grid.innerHTML = items.join('');
+            card.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

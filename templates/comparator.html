@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} — Сравнение 2-4 банков</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .comparator-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.75rem;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.25rem;
+            align-items: end;
+        }
+        .comparator-form label {
+            display: flex; flex-direction: column; gap: 0.35rem;
+            font-size: 0.85rem; color: rgba(255, 255, 255, 0.75);
+        }
+        .comparator-form select {
+            background: rgba(26, 21, 32, 0.65);
+            color: var(--text, #f1f1f1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            padding: 0.5rem 0.7rem;
+            font-size: 0.95rem;
+        }
+        .bank-chips {
+            display: flex; flex-wrap: wrap; gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .bank-chip {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.35rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(232, 93, 111, 0.12);
+            border: 1px solid rgba(232, 93, 111, 0.5);
+            color: #f1f1f1;
+            font-size: 0.85rem;
+        }
+        .bank-chip .chip-x {
+            border: none; background: transparent;
+            color: #f1f1f1; cursor: pointer;
+            opacity: 0.75; font-size: 1rem; padding: 0; line-height: 1;
+        }
+        .bank-chip .chip-x:hover { opacity: 1; }
+        .bank-chip-add {
+            display: inline-flex; align-items: center;
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(255, 255, 255, 0.25);
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .bank-chip-add:hover { background: rgba(255, 255, 255, 0.1); }
+        .matrix-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 0.85rem;
+            margin-bottom: 1.25rem;
+        }
+        .matrix-summary .stat {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.75rem 1rem; border-radius: 12px;
+        }
+        .matrix-summary .stat .num { font-size: 1.3rem; font-weight: 700; display: block; }
+        .matrix-summary .stat .label { font-size: 0.8rem; opacity: 0.75; }
+        .matrix-summary .stat.best .num { color: rgba(64, 200, 130, 0.95); }
+        .matrix-summary .stat.worst .num { color: rgba(232, 93, 111, 0.95); }
+        .comp-cols {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .comp-cols.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .comp-cols.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        @media (max-width: 1100px) {
+            .comp-cols, .comp-cols.cols-3, .comp-cols.cols-4 {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        @media (max-width: 720px) {
+            .comp-cols, .comp-cols.cols-3, .comp-cols.cols-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .comp-col {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 1rem 1.1rem;
+        }
+        .comp-col h3 { margin: 0 0 0.5rem 0; font-size: 1.05rem; }
+        .comp-col .bank-meta {
+            font-size: 0.78rem; opacity: 0.7; margin-bottom: 0.75rem;
+        }
+        .product-row {
+            display: flex; justify-content: space-between;
+            align-items: baseline; gap: 0.75rem;
+            padding: 0.55rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .product-row:last-child { border-bottom: none; }
+        .product-row .pname { flex: 1 1 auto; font-size: 0.92rem; }
+        .product-row .prate { font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
+        .product-row .pmeta { font-size: 0.72rem; opacity: 0.6; margin-top: 0.15rem; }
+        .product-row .pnull { opacity: 0.55; }
+        .comp-empty {
+            padding: 1.5rem 0.5rem; text-align: center; opacity: 0.55;
+            font-style: italic;
+        }
+        .live-flag {
+            display: inline-block; padding: 0.05rem 0.4rem; border-radius: 4px;
+            background: rgba(64, 200, 130, 0.15); color: rgba(64, 200, 130, 0.95);
+            font-size: 0.65rem; vertical-align: middle; margin-left: 0.3rem;
+        }
+        .comparator-status {
+            text-align: center; margin: 0.5rem 0;
+            font-size: 0.85rem; opacity: 0.55; letter-spacing: 0.1em;
+        }
+    </style>
+</head>
+<body>
+    {% include "_sidebar.html" %}
+    <main class="content">
+        <header class="content-header">
+            <h1>🔍 Сравнение 2-4 банков</h1>
+            <div class="header-actions">
+                <label class="btn btn-default" style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;">
+                    <input id="provenanceToggle" type="checkbox" style="accent-color:var(--accent, #c93545);"> Provenance
+                </label>
+                <button id="compareBtn" class="btn btn-primary">Сравнить</button>
+            </div>
+        </header>
+
+        <form class="comparator-form" id="comparatorForm"
+              onsubmit="event.preventDefault(); doCompare();">
+            <label>Категория
+                <select id="category">
+                    <option value="deposits" selected>Вклады</option>
+                    <option value="savings">Накопительные счета</option>
+                    <option value="cards">Карты</option>
+                    <option value="credits">Кредиты</option>
+                    <option value="mortgage">Ипотека</option>
+                    <option value="investments">Инвестиции</option>
+                    <option value="business_credits">Кредиты для бизнеса</option>
+                    <option value="rko">РКО</option>
+                    <option value="acquiring">Эквайринг</option>
+                </select>
+            </label>
+            <label>Сегмент
+                <select id="segment">
+                    <option value="" selected>Все</option>
+                    <option value="retail">Розница</option>
+                    <option value="smb">SMB</option>
+                </select>
+            </label>
+            <label>Добавить банк
+                <select id="bankPicker">
+                    <option value="">— выбрать —</option>
+                    <option value="Альфа-Банк">Альфа-Банк</option>
+                    <option value="ВТБ">ВТБ</option>
+                    <option value="СберБанк">СберБанк</option>
+                    <option value="Т-Банк">Т-Банк</option>
+                    <option value="Енисейский объединенный банк">Енисейский объединённый банк</option>
+                </select>
+            </label>
+        </form>
+
+        <div class="bank-chips" id="bankChips"></div>
+        <div id="comparatorStatus" class="comparator-status">
+            Выберите 2-4 банка, нажмите «Сравнить».
+        </div>
+
+        <section id="matrixSummarySection" class="matrix-summary" style="display:none;"></section>
+        <section id="comparatorCols" class="comp-cols" style="display:none;"></section>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        const ALL_BANKS = [
+            "Альфа-Банк", "ВТБ", "СберБанк", "Т-Банк",
+            "Енисейский объединенный банк"
+        ];
+        const MIN_BANKS = 2, MAX_BANKS = 4;
+
+        let selectedBanks = ["Альфа-Банк", "ВТБ", "СберБанк"];
+
+        function escapeHtml(s) {
+            if (s === null || s === undefined) return '—';
+            return String(s).replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;',
+                '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function formatRate(rate) {
+            if (rate === null || rate === undefined) return '—';
+            if (Math.abs(rate) >= 100) return rate.toFixed(0);
+            return Number(rate).toFixed(2).replace(/\.?0+$/, '') + '%';
+        }
+
+        function renderChips() {
+            const wrap = document.getElementById('bankChips');
+            wrap.innerHTML = '';
+            selectedBanks.forEach(bank => {
+                const chip = document.createElement('span');
+                chip.className = 'bank-chip';
+                chip.dataset.bank = bank;
+                chip.innerHTML = `
+                    <span>${escapeHtml(bank)}</span>
+                    <button class="chip-x" type="button" aria-label="Удалить">×</button>
+                `;
+                chip.querySelector('.chip-x').addEventListener('click', () => {
+                    selectedBanks = selectedBanks.filter(b => b !== bank);
+                    syncPickerState();
+                    renderChips();
+                });
+                wrap.appendChild(chip);
+            });
+
+            // Disable add-picker when at MAX
+            const picker = document.getElementById('bankPicker');
+            const adding = selectedBanks.length >= MAX_BANKS;
+            picker.disabled = adding;
+            picker.value = '';
+
+            // Update picker options: only show banks not yet selected
+            Array.from(picker.options).forEach(opt => {
+                if (!opt.value) return; // skip placeholder
+                opt.disabled = selectedBanks.includes(opt.value);
+                opt.hidden = selectedBanks.includes(opt.value);
+            });
+
+            // Show "+" hint pill
+            if (selectedBanks.length >= MAX_BANKS) {
+                const hint = document.createElement('span');
+                hint.className = 'bank-chip-add';
+                hint.textContent = `макс. ${MAX_BANKS} банка`;
+                wrap.appendChild(hint);
+            }
+        }
+
+        function syncPickerState() {
+            // Called when chips change externally (initial render only here)
+        }
+
+        document.getElementById('bankPicker').addEventListener('change', (e) => {
+            const bank = e.target.value;
+            if (!bank) return;
+            if (selectedBanks.includes(bank)) return;
+            if (selectedBanks.length >= MAX_BANKS) return;
+            selectedBanks.push(bank);
+            e.target.value = '';
+            renderChips();
+        });
+
+        function renderSummaryCards(summary) {
+            const cards = [];
+            const bestMax = summary.best_max_rate || {};
+            const bestMin = summary.best_min_avg || {};
+            const worstMax = summary.worst_max_avg || {};
+            const fmtBank = (o) => o && o.bank
+                ? `${escapeHtml(o.bank)} (${formatRate(o.value)})` : '—';
+            cards.push(mkCard('Лучший максимум', fmtBank(bestMax), 'best'));
+            cards.push(mkCard('Минимальный средний', fmtBank(bestMin), 'best'));
+            cards.push(mkCard('Максимальный средний', fmtBank(worstMax), 'worst'));
+            cards.push(mkCard('Δ средних (пп)',
+                summary.delta_avg_range_pct === null ? '—'
+                    : formatRate(summary.delta_avg_range_pct)));
+            cards.push(mkCard('Средний по категории',
+                summary.category_avg === null ? '—'
+                    : formatRate(summary.category_avg)));
+            cards.push(mkCard('Продуктов / банков с данными',
+                `${summary.total_product_count} / ${summary.banks_with_products}`));
+            return cards.join('');
+        }
+
+        function mkCard(label, value, modifier) {
+            const cls = modifier ? ' ' + modifier : '';
+            return `<div class="stat${cls}"><span class="num">${value}</span>`
+                 + `<span class="label">${escapeHtml(label)}</span></div>`;
+        }
+
+        function renderBankColumn(bank, bdata, opts) {
+            const products = bdata.products || [];
+            const summary = bdata.summary || {};
+            const liveCount = bdata.is_live_count || 0;
+            const bankLabel = `<span>${escapeHtml(bank)}</span>`
+                + (liveCount > 0
+                    ? `<span class="live-flag">${liveCount} live</span>`
+                    : '');
+            const meta = [
+                `${escapeHtml(opts.categoryLabel)}`,
+                bdata.manual_count ? `${bdata.manual_count} manual` : null,
+                `${summary.product_count || 0} прод.`,
+                `max ${formatRate(summary.max_rate)}`,
+                `изм. 30д: ${summary.change_count_30d || 0}`
+            ].filter(Boolean).join(' · ');
+            let body;
+            if (products.length === 0) {
+                body = '<div class="comp-empty">Нет продуктов по выбранным фильтрам.</div>';
+            } else {
+                body = products.map(p => {
+                    const rate = p.rate;
+                    const rateClass = (rate === null || rate === undefined) ? 'pnull' : '';
+                    const conditions = p.conditions
+                        ? `<div class="pmeta">${escapeHtml(p.conditions)}</div>` : '';
+                    const segSrc = `<div class="pmeta">${escapeHtml(p.segment || '—')}`
+                        + ` · ${escapeHtml(p.source || '—')}</div>`;
+                    return `
+                        <div class="product-row">
+                            <div>
+                                <div class="pname">${escapeHtml(p.product_name)}</div>
+                                ${conditions}
+                                ${segSrc}
+                            </div>
+                            <div class="prate ${rateClass}">${formatRate(rate)}</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            return `
+                <div class="comp-col">
+                    <h3>${bankLabel}</h3>
+                    <div class="bank-meta">${meta}</div>
+                    <div>${body}</div>
+                </div>
+            `;
+        }
+
+        async function doCompare() {
+            const status = document.getElementById('comparatorStatus');
+            const cols = document.getElementById('comparatorCols');
+            const summary = document.getElementById('matrixSummarySection');
+
+            if (selectedBanks.length < MIN_BANKS) {
+                status.innerHTML = `<span style="color:var(--danger)">⚠️ Нужно минимум ${MIN_BANKS} банка.</span>`;
+                summary.style.display = 'none';
+                cols.style.display = 'none';
+                return;
+            }
+
+            const category = document.getElementById('category').value;
+            const segment = document.getElementById('segment').value;
+            const provenance = document.getElementById('provenanceToggle').checked;
+            status.textContent = 'Загрузка…';
+            summary.style.display = 'none';
+            cols.style.display = 'none';
+
+            try {
+                const banksParam = selectedBanks.map(encodeURIComponent).join(',');
+                let url = `/api/comparator?banks=${banksParam}`
+                        + `&category=${encodeURIComponent(category)}`;
+                if (segment) url += `&segment=${encodeURIComponent(segment)}`;
+                if (provenance) url += '&provenance=on';
+                url += `&_=${Date.now()}`;
+                const data = await api(url);
+                renderResult(data);
+                const ms = data.matrix_summary || {};
+                status.textContent = `${data.category_label} · `
+                    + `${data.banks.length} банков · `
+                    + `${ms.total_product_count || 0} продуктов`;
+            } catch (err) {
+                status.innerHTML = `<span style="color:var(--danger)">⚠️ ${escapeHtml(err.message)}</span>`;
+            }
+        }
+
+        function renderResult(data) {
+            const cols = document.getElementById('comparatorCols');
+            const summary = document.getElementById('matrixSummarySection');
+            const n = data.banks.length;
+            cols.className = 'comp-cols' + (n === 3 ? ' cols-3' : n === 4 ? ' cols-4' : '');
+
+            const colHtml = data.banks.map(bank =>
+                renderBankColumn(bank, data.bank_data[bank] || {},
+                    { categoryLabel: data.category_label })
+            ).join('');
+            cols.innerHTML = colHtml;
+            cols.style.display = 'grid';
+            summary.innerHTML = renderSummaryCards(data.matrix_summary || {});
+            summary.style.display = 'grid';
+        }
+
+        document.getElementById('compareBtn').addEventListener('click', doCompare);
+        renderChips();
+        // Auto-run an initial comparison when the page loads
+        if (selectedBanks.length >= MIN_BANKS) doCompare();
+    </script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эффективность — {{ app_name }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .kpi-card {
+            background: rgba(26,21,32,0.62);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 14px;
+            padding: 18px;
+            backdrop-filter: blur(10px);
+        }
+        .kpi-card h3 { margin: 0 0 8px 0; font-size: 14px; color: #b5b0bd; text-transform: uppercase; letter-spacing: 0.05em; }
+        .kpi-big { font-size: 32px; font-weight: 700; color: #f8d278; margin: 4px 0; }
+        .kpi-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,0.05); font-size: 13px; }
+        .kpi-row:last-child { border-bottom: none; }
+        .kpi-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.06);
+            overflow: hidden;
+            margin-top: 6px;
+        }
+        .kpi-bar > span {
+            display: block; height: 100%;
+            background: linear-gradient(90deg, #82e08e, #c93545);
+        }
+        .badge-sev {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .sev-info { background: #1f3a4d; color: #82c8e0; }
+        .sev-warning { background: #5a4f22; color: #f8d278; }
+        .sev-critical { background: #5a2f2f; color: #ff8585; }
+        table.simple { width: 100%; border-collapse: collapse; font-size: 13px; }
+        table.simple th, table.simple td {
+            text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        table.simple th { color: #b5b0bd; font-weight: 600; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+{% include "_sidebar.html" %}
+<main class="app-main">
+    <header class="page-header">
+        <h1>📈 Эффективность рекомендаций</h1>
+        <p class="meta">Compliance top-10 · Win-back outcomes · Alerts ack-rate (7d)</p>
+    </header>
+
+    <div id="loading" class="meta">Загрузка…</div>
+
+    <div id="content" style="display:none;">
+        <!-- KPI summary -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <h3>🛡️ Compliance checks (30d)</h3>
+                <div class="kpi-big" id="kpi-checks">—</div>
+                <div class="meta" id="kpi-levels">—</div>
+            </div>
+            <div class="kpi-card">
+                <h3>🎯 Win-back rate</h3>
+                <div class="kpi-big" id="kpi-winback-rate">—</div>
+                <div class="meta" id="kpi-winback-total">—</div>
+                <div class="kpi-bar"><span id="kpi-winback-bar" style="width:0%"></span></div>
+            </div>
+            <div class="kpi-card">
+                <h3>🔔 Alerts ack rate (7d)</h3>
+                <div class="kpi-big" id="kpi-alert-rate">—</div>
+                <div class="meta" id="kpi-alert-counts">—</div>
+                <div class="kpi-bar"><span id="kpi-alert-bar" style="width:0%"></span></div>
+            </div>
+        </div>
+
+        <!-- Widget 1: compliance top -->
+        <section class="kpi-card" style="margin-bottom:20px;">
+            <h3>🛡️ Compliance — топ-10 категорий за 30 дней</h3>
+            <table class="simple">
+                <thead><tr><th>#</th><th>Категория</th><th>Срабатываний</th></tr></thead>
+                <tbody id="compliance-top-body"></tbody>
+            </table>
+            <div id="compliance-empty" class="meta" style="display:none;">Нет данных compliance_checked за 30 дней.</div>
+        </section>
+
+        <!-- Widget 2: win-back outcomes -->
+        <section class="kpi-card" style="margin-bottom:20px;">
+            <h3>🎯 Win-back actions</h3>
+            <div id="winback-statuses"></div>
+            <h4 style="margin-top:14px;">Последние 5 действий</h4>
+            <table class="simple">
+                <thead><tr><th>#</th><th>Тип</th><th>Статус</th><th>Дата</th><th>Кампания</th></tr></thead>
+                <tbody id="winback-recent-body"></tbody>
+            </table>
+        </section>
+
+        <!-- Widget 3: alerts ack rate by severity -->
+        <section class="kpi-card">
+            <h3>🔔 Alerts ack-rate (7d) по severity</h3>
+            <table class="simple">
+                <thead><tr><th>Severity</th><th>Всего</th><th>Acked</th><th>Ack rate</th></tr></thead>
+                <tbody id="alerts-sev-body"></tbody>
+            </table>
+            <div id="alerts-empty" class="meta" style="display:none;">Нет алертов за последние 7 дней.</div>
+        </section>
+    </div>
+</main>
+</div>
+
+<script>
+function escapeHtml(s) {
+    if (s === null || s === undefined) return '';
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function pct(n) { return Math.round(n * 100) + '%'; }
+
+async function load() {
+    const r = await fetch('/api/effectiveness');
+    if (!r.ok) { document.getElementById('loading').textContent = 'Ошибка загрузки: ' + r.status; return; }
+    const d = await r.json();
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+
+    // Compliance checks
+    document.getElementById('kpi-checks').textContent = d.compliance_total_checks;
+    const lvls = d.compliance_levels || {};
+    document.getElementById('kpi-levels').textContent = 'ok: ' + (lvls.ok || 0) + ' · warn: ' + (lvls.warn || 0) + ' · block: ' + (lvls.block || 0);
+    const topBody = document.getElementById('compliance-top-body');
+    if ((d.compliance_top || []).length === 0) {
+        document.getElementById('compliance-empty').style.display = 'block';
+    } else {
+        topBody.innerHTML = d.compliance_top.map((row, i) =>
+            `<tr><td>${i+1}</td><td>${escapeHtml(row.category)}</td><td>${row.count}</td></tr>`
+        ).join('');
+    }
+
+    // Win-back
+    document.getElementById('kpi-winback-rate').textContent = pct(d.winback_outcomes.winback_rate);
+    document.getElementById('kpi-winback-total').textContent = 'Total: ' + d.winback_outcomes.total + ' actions';
+    document.getElementById('kpi-winback-bar').style.width = pct(d.winback_outcomes.winback_rate);
+    const wb = d.winback_outcomes.by_status || {};
+    document.getElementById('winback-statuses').innerHTML =
+        Object.keys(wb).map(k => `<div class="kpi-row"><span>${escapeHtml(k)}</span><b>${wb[k]}</b></div>`).join('') ||
+        '<div class="meta">Нет win-back actions.</div>';
+    const wbBody = document.getElementById('winback-recent-body');
+    wbBody.innerHTML = (d.winback_recent || []).map(r =>
+        `<tr><td>${r.id}</td><td>${escapeHtml(r.action_type)}</td><td>${escapeHtml(r.status)}</td><td>${escapeHtml(r.action_date || '')}</td><td>${escapeHtml((r.competitor_bank || '?') + ' / ' + (r.product_name || r.product_type || '?'))}</td></tr>`
+    ).join('') || '<tr><td colspan="5" class="meta">Нет действий.</td></tr>';
+
+    // Alerts
+    const a = d.alerts_ack_7d;
+    document.getElementById('kpi-alert-rate').textContent = pct(a.ack_rate);
+    document.getElementById('kpi-alert-counts').textContent = 'Total: ' + a.total + ' · Acked: ' + a.acknowledged + ' · Unacked: ' + a.unacknowledged;
+    document.getElementById('kpi-alert-bar').style.width = pct(a.ack_rate);
+    const sevBody = document.getElementById('alerts-sev-body');
+    if ((a.by_severity || []).length === 0) {
+        document.getElementById('alerts-empty').style.display = 'block';
+    } else {
+        sevBody.innerHTML = a.by_severity.map(s => {
+            const cls = s.severity === 'critical' ? 'sev-critical' : (s.severity === 'warning' ? 'sev-warning' : 'sev-info');
+            return `<tr><td><span class="badge-sev ${cls}">${escapeHtml(s.severity)}</span></td><td>${s.c}</td><td>${s.ack_c}</td><td>${pct(s.ack_rate)}</td></tr>`;
+        }).join('');
+    }
+}
+load();
+</script>
+</body>
+</html>

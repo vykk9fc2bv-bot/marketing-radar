@@ -1,0 +1,142 @@
+{
+  "generated_at": "2026-07-16T17:22:14.906033+00:00",
+  "health": {
+    "status": "ok",
+    "app": "Маркетинговый радар",
+    "version": "4.4.0"
+  },
+  "poller_processes": {
+    "argv": [
+      "pgrep",
+      "-af",
+      "app.services.telegram_bot"
+    ],
+    "returncode": 0,
+    "stdout": "35272",
+    "stderr": ""
+  },
+  "duplicate_launch_probe": {
+    "argv": [
+      "/Library/Developer/CommandLineTools/usr/bin/python3",
+      "-m",
+      "app.services.telegram_bot",
+      "--stop-after-sec",
+      "1"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": "/Users/dimabragin/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020\n  warnings.warn(\n2026-07-17 00:22:14,881 marketing_radar.telegram_bot WARNING telegram_bot poller already running (pid=35272); exiting"
+  },
+  "database": {
+    "status_counts": [
+      {
+        "status": "sent",
+        "n": 2
+      },
+      {
+        "status": "simulated",
+        "n": 4
+      }
+    ],
+    "delivery_rows": [
+      {
+        "id": 1,
+        "event_id": 17,
+        "notification_kind": "rate_hike",
+        "status": "sent",
+        "message_id": 7,
+        "error": null,
+        "sent_at": "2026-07-16 17:03:25"
+      },
+      {
+        "id": 2,
+        "event_id": -9688162049,
+        "notification_kind": "new_product",
+        "status": "simulated",
+        "message_id": 1,
+        "error": null,
+        "sent_at": "2026-07-16 13:12:17"
+      },
+      {
+        "id": 3,
+        "event_id": -9084259964,
+        "notification_kind": "product_discontinued",
+        "status": "simulated",
+        "message_id": 1,
+        "error": null,
+        "sent_at": "2026-07-16 13:12:17"
+      },
+      {
+        "id": 4,
+        "event_id": -1000004,
+        "notification_kind": "opportunity_T30",
+        "status": "sent",
+        "message_id": 8,
+        "error": null,
+        "sent_at": "2026-07-16 17:20:22"
+      },
+      {
+        "id": 5,
+        "event_id": 21,
+        "notification_kind": "promo_ending",
+        "status": "simulated",
+        "message_id": 1,
+        "error": null,
+        "sent_at": "2026-07-16 13:12:17"
+      },
+      {
+        "id": 6,
+        "event_id": -2000001,
+        "notification_kind": "win_back",
+        "status": "simulated",
+        "message_id": 1,
+        "error": null,
+        "sent_at": "2026-07-16 13:12:17"
+      }
+    ],
+    "dedup": {
+      "rows": 6,
+      "distinct_triples": 6
+    },
+    "operator_retry_audit": [
+      {
+        "action": "telegram_delivery_retry_authorized",
+        "entity_type": "telegram_event_notifications",
+        "entity_id": 1,
+        "details": "{\"reason\":\"BUTTON_DATA_INVALID fixed\",\"prior_status\":\"failed\",\"next_attempt\":\"bounded rate_hike canary\"}",
+        "created_at": "2026-07-16 17:01:17"
+      }
+    ]
+  },
+  "slide8": {
+    "source": "/Users/dimabragin/Desktop/SberAIHack_Marketing_Radar_v3.pptx",
+    "sha256": "72dde428f2604ce0e7a8aca2c55a2d91819ea4a2110942a03d0df6f22cb128d0",
+    "slide_number": 8,
+    "text": "Функции прототипа (15 в MVP)\nWeb-кабинет (SPA) · Telegram-бот · Backend-агент · 4 роли. \nWeb SPA\n15 экранов\n▸ Дашборд матрица «конкуренты × продукты»\n▸ Карточки конкурентов с историей ставок\n▸ Карточки наших продуктов vs конкуренты\n▸ Лента алертов с фильтрами по роли/продукту\n▸ Workflow утверждения драфтов\n▸ Лента отзывов о конкурентах (sentiment)\n▸ Лента регуляторных публикаций ЦБ/ФАС\n▸ Макро-плашка (ключевая ставка)\n▸ Аудит-журнал (PDF/Excel-выгрузка)\n▸ Раздел эффективности рекомендаций\n▸ «Окна возможностей» (реестр акций)\n▸ Lite A/B визуализация (2-3 стратегии)\n▸ Админ-раздел (CSV, конкуренты, юзеры)\n▸ Адаптивная вёрстка (desktop + mobile)\nTelegram-бот\n9 фич\n▸ Уведомления об изменениях конкурентов\n▸ Уведомления о регуляторных публикациях\n▸ Уведомления о массовом негативе\n▸ Приём от полевых (текст/голос)\n▸ Команды: /status, /alerts, /drafts\n▸ Inline-кнопки быстрых действий\n▸ Аутентификация по Telegram ID + роль\n▸ Алерты T-30/14/7 до конца акций (v3)\n▸ Алерт Lite A/B выбора (v3)\nBackend-агент\n17 модулей\n▸ Cron 09:00 МСК (ежедневный сбор)\n▸ Парсер 5 банков (ипотека/кредиты/карты/вклады/РКО)\n▸ LLM-нормализация (OpenRouter/Anthropic)\n▸ Детектор значимости (настраиваемые пороги)\n▸ Генератор алертов с маршрутизацией\n▸ Генератор драфтов (3-5 вариантов + риски)\n▸ Script Rewriter (обновления скриптов)\n▸ Sentiment + RSS-мониторинг (v2)\n▸ Promo Lifecycle Tracker (v3)\n▸ Win-Back Window Detector (v3)\n▸ Strategy Simulator Lite A/B (v3)\n▸ Compliance pre-check (v2)\n▸ Feedback loop (v2)\n▸ SQLite WAL + аудит-трейл JSON\nРолевая модель\n4 роли\n▸ Admin (капитан)\n▸   → всё + настройки + логи + юзеры\n▸ Продуктовая\n▸   → сравнения, драфты, регуляторные алерты\n▸ Продажи\n▸   → скрипты, контр-возражения, батл-карты\n▸ Маркетинг\n▸   → алерты, отзывы, регуляторные, идеи промо\n8",
+    "named_bullet_counts": {
+      "web": 14,
+      "telegram": 9,
+      "backend": 14
+    }
+  },
+  "source_manifest": {
+    "app/config.py": "b8878669f9ce285b8a84f8131df39ec63f4b4d5c375ee8121908d1b97488753f",
+    "app/main.py": "e40b704a90b0c3480d3b2a6f995730b3c31ad2324f15ace67e84629bad152834",
+    "app/services/daily_chain.py": "0dba5d587eb02ad48b3859f2058b77acdfc5132dbf009b015cdb0e312a6c398b",
+    "app/services/telegram_bot.py": "5b2a25fad59eef52c70c464dcd94c58528a03ea0991735c57b252605d9bc1d12",
+    "app/services/telegram_notifications.py": "4335e1a17122ee029112fe139b7418d32e479804820b866986542ab7dd23ff74",
+    "app/services/telegram_runtime.py": "d09f8362f77351b3a9d0a94e9205191020ebdf94ba07acd8aa68bb9bc8c2a091",
+    "app/services/telegram_transport.py": "fa149fef6364615a3c8ce15b08264ca88f2aedaa99d7edca4b014dc7f9a1840b",
+    "data/_migrate_phase9_event_notifications.py": "a75df3dc9738989954a93f617185935c2d2564a131b05d7daa15c7dbd2143e1b",
+    "data/_migrate_sprint34_telegram_live.py": "12dddd14fe9987ef73c8dfd9645e3dd72f099ad56a985554e524a36311d580ae",
+    "templates/settings.html": "bf99656063fd6c3780fc99b23de8921dbb17511683fc41b143dd13581bc51506",
+    "tests/test_api_settings.py": "5acf99e344da008d6f8baeda58c696704e5d434415380cdd9f9a19a4ed540205",
+    "tests/test_sprint31_phase25.py": "2c6387b9a0f2a6a415ed4ed7c331f10e0208e4d36b6c93c2e44e5aba8bdb351c",
+    "tests/test_sprint34_telegram_live.py": "719a72a43ea4c685db879e996c987f8c15f8210488e2133426cc1919b343e8b2"
+  },
+  "security": {
+    "token_read": false,
+    "token_printed": false,
+    "settings_secret_access": false
+  }
+}

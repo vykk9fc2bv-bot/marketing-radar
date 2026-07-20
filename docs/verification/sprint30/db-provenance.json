@@ -1,0 +1,442 @@
+{
+  "counts": {
+    "competitor_reviews": 40,
+    "promo_campaigns": 5
+  },
+  "review_samples_one_per_bank": [
+    {
+      "source": "sravni.ru",
+      "external_id": "1159064",
+      "bank_name": "СберБанк",
+      "title": "Сбербанк помогает коллекторам прятать деньги? Вопиющий абсурд в отделении Ставрополя!",
+      "rating": 1.0,
+      "sentiment_label": "negative",
+      "sentiment_score": -0.824,
+      "source_url": "https://www.sravni.ru/bank/sberbank-rossii/otzyvy/",
+      "published_at": "2026-07-13T07:51:32.352825Z",
+      "fetched_at": "2026-07-15T17:50:57.553236+00:00"
+    },
+    {
+      "source": "sravni.ru",
+      "external_id": "1159406",
+      "bank_name": "Альфа-Банк",
+      "title": "Ответственная поддержка",
+      "rating": 5.0,
+      "sentiment_label": "positive",
+      "sentiment_score": 1.0,
+      "source_url": "https://www.sravni.ru/bank/alfa-bank/otzyvy/",
+      "published_at": "2026-07-13T19:59:13.025392Z",
+      "fetched_at": "2026-07-15T17:50:57.553236+00:00"
+    },
+    {
+      "source": "sravni.ru",
+      "external_id": "1158726",
+      "bank_name": "ВТБ",
+      "title": "Мошенничество с кредитным лимитом",
+      "rating": 1.0,
+      "sentiment_label": "negative",
+      "sentiment_score": -0.9267,
+      "source_url": "https://www.sravni.ru/bank/vtb/otzyvy/",
+      "published_at": "2026-07-12T09:25:01.64511Z",
+      "fetched_at": "2026-07-15T17:50:57.553236+00:00"
+    },
+    {
+      "source": "sravni.ru",
+      "external_id": "1159205",
+      "bank_name": "Т-Банк",
+      "title": "Помощь в продлении КЭП",
+      "rating": 5.0,
+      "sentiment_label": "positive",
+      "sentiment_score": 0.9267,
+      "source_url": "https://www.sravni.ru/bank/t-bank/otzyvy/",
+      "published_at": "2026-07-13T11:59:17.967359Z",
+      "fetched_at": "2026-07-15T17:50:57.553236+00:00"
+    }
+  ],
+  "campaigns_all": [
+    {
+      "competitor_bank": "СберБанк",
+      "product_type": "cloud_storage",
+      "product_name": "СберДиск +1 ТБ",
+      "description": "Промокод LETOSDISKOM26: скидка 100% на подписку +1 ТБ на 4 календарных месяца.",
+      "start_date": "2026-06-01",
+      "end_date": "2026-09-30",
+      "source_url": "https://sberdisk.ru/sberdisk/web/topics/stock_letosdiskom26.html",
+      "status": "active"
+    },
+    {
+      "competitor_bank": "Альфа-Банк",
+      "product_type": "business_deposits",
+      "product_name": "Накопительный счёт для бизнеса",
+      "description": "Акция «Повышенная ставка» для клиентов сегмента малого и микробизнеса.",
+      "start_date": "2026-06-22",
+      "end_date": "2026-08-09",
+      "source_url": "https://alfabank.servicecdn.ru/site-upload/72/f8/2352/akciya-povyshennaya-stavka.pdf",
+      "status": "active"
+    },
+    {
+      "competitor_bank": "Альфа-Банк",
+      "product_type": "cashback",
+      "product_name": "Кэшбэк до 30% в Calzedonia",
+      "description": "Кэшбэк до 30% на покупки в Calzedonia; точный период указан в правилах акции.",
+      "start_date": "2026-06-15",
+      "end_date": "2026-07-15",
+      "source_url": "https://alfabank.servicecdn.ru/site-upload/ef/3a/1007/calzedonia_0625.pdf",
+      "status": "active"
+    },
+    {
+      "competitor_bank": "ВТБ",
+      "product_type": "acquiring",
+      "product_name": "Торговый эквайринг за 0",
+      "description": "Подключение и аренда терминала бесплатно, комиссия 0% в пределах условий акции.",
+      "start_date": "2026-05-18",
+      "end_date": "2026-08-31",
+      "source_url": "https://www.vtb.ru/malyj-biznes/acquiring/torgovyy-acquiring/",
+      "status": "active"
+    },
+    {
+      "competitor_bank": "Т-Банк",
+      "product_type": "acquiring",
+      "product_name": "Возврат 50% НДС за эквайринг",
+      "description": "Компенсация 50% НДС с комиссии торгового и интернет-эквайринга Т-Бизнеса за второе полугодие 2026 года.",
+      "start_date": "2026-07-01",
+      "end_date": "2026-12-31",
+      "source_url": "https://www.tbank.ru/business/payments/acquiring/vat/",
+      "status": "active"
+    }
+  ],
+  "schema_contracts": {
+    "competitor_reviews": {
+      "sha256": "6220d0b683e4b56343a2bfbe2dde569264e78dfedfe3db8d917c1cbddb41e00b",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "source",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "external_id",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "bank_name",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "product_tag",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "title",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "review_text",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "rating",
+          "type": "REAL",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "author_name",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "published_at",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "sentiment_score",
+          "type": "REAL",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "sentiment_label",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 12,
+          "name": "sentiment_confidence",
+          "type": "REAL",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 13,
+          "name": "problem_solved",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": "0",
+          "pk": 0
+        },
+        {
+          "cid": 14,
+          "name": "location",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 15,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 16,
+          "name": "fetched_at",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 17,
+          "name": "created_at",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        },
+        {
+          "cid": 18,
+          "name": "updated_at",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_reviews_published",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_reviews_tag",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 2,
+          "name": "idx_reviews_sentiment",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "idx_reviews_bank",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 4,
+          "name": "sqlite_autoindex_competitor_reviews_1",
+          "unique": 1,
+          "origin": "u",
+          "partial": 0
+        }
+      ]
+    },
+    "promo_campaigns": {
+      "sha256": "05600653e2c657ffa245ec975e85c42cb468d0029c85b8274c674c686cf5d8ba",
+      "columns": [
+        {
+          "cid": 0,
+          "name": "id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 1
+        },
+        {
+          "cid": 1,
+          "name": "competitor_bank",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 2,
+          "name": "product_type",
+          "type": "TEXT",
+          "notnull": 1,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 3,
+          "name": "description",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 4,
+          "name": "start_date",
+          "type": "DATE",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 5,
+          "name": "end_date",
+          "type": "DATE",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 6,
+          "name": "detected_at",
+          "type": "TIMESTAMP",
+          "notnull": 0,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        },
+        {
+          "cid": 7,
+          "name": "source_url",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 8,
+          "name": "product_name",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 9,
+          "name": "source_product_id",
+          "type": "INTEGER",
+          "notnull": 0,
+          "dflt_value": null,
+          "pk": 0
+        },
+        {
+          "cid": 10,
+          "name": "status",
+          "type": "TEXT",
+          "notnull": 0,
+          "dflt_value": "'active'",
+          "pk": 0
+        },
+        {
+          "cid": 11,
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "notnull": 0,
+          "dflt_value": "CURRENT_TIMESTAMP",
+          "pk": 0
+        }
+      ],
+      "indexes": [
+        {
+          "seq": 0,
+          "name": "idx_promo_natural_key",
+          "unique": 1,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 1,
+          "name": "idx_promo_source_product",
+          "unique": 1,
+          "origin": "c",
+          "partial": 1
+        },
+        {
+          "seq": 2,
+          "name": "idx_promo_status",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 3,
+          "name": "idx_promo_bank",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        },
+        {
+          "seq": 4,
+          "name": "idx_promo_end_date",
+          "unique": 0,
+          "origin": "c",
+          "partial": 0
+        }
+      ]
+    }
+  }
+}
